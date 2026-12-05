@@ -24,6 +24,17 @@
   --accent-purple: #818cf8;
   --accent-emerald: #10b981;
 
+  /* Platform Accents & Gradients */
+  --platform-leetcode: #ffa116;
+  --platform-leetcode-gradient: linear-gradient(90deg, #ffb84d 0%, #ff8c00 100%);
+  --platform-leetcode-text-gradient: linear-gradient(90deg, #ffb84d 0%, #ff8c00 100%);
+  --platform-gfg: #2f8d46;
+  --platform-gfg-gradient: linear-gradient(90deg, #65d68a 0%, #2f8d46 100%);
+  --platform-gfg-text-gradient: linear-gradient(90deg, #65d68a 0%, #2f8d46 100%);
+  --platform-combined: var(--accent-cyan);
+  --platform-combined-gradient: linear-gradient(90deg, #a6feff 0%, #38bdf8 100%);
+  --platform-combined-text-gradient: linear-gradient(90deg, #a6feff 0%, #38bdf8 100%);
+
   --border: rgba(255, 255, 255, 0.08);
   --border-hover: rgba(255, 255, 255, 0.22);
   --border-cyan: rgba(56, 189, 248, 0.35);
@@ -52,6 +63,10 @@
   --accent-glow: rgba(2, 132, 199, 0.12);
   --accent-purple: #6366f1;
   --accent-emerald: #059669;
+
+  --platform-leetcode-text-gradient: linear-gradient(90deg, #d97706 0%, #c2410c 100%);
+  --platform-gfg-text-gradient: linear-gradient(90deg, #15803d 0%, #166534 100%);
+  --platform-combined-text-gradient: linear-gradient(90deg, #0284c7 0%, #0369a1 100%);
 
   --border: rgba(0, 0, 0, 0.08);
   --border-hover: rgba(0, 0, 0, 0.22);
@@ -271,19 +286,22 @@ button {
   left: 0;
   width: 6px;
   height: 6px;
-  background-color: #ffffff;
+  background-color: var(--cursor-color, #ffffff);
   border-radius: 50%;
   pointer-events: none;
   z-index: 99999;
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.9), 0 0 3px #ffffff;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--cursor-color, #ffffff) 90%, transparent),
+              0 0 3px var(--cursor-color, #ffffff);
   opacity: 0;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.2s ease,
+              background-color 0.2s ease,
+              box-shadow 0.2s ease;
   will-change: transform;
 }
 
 [data-theme="light"] .custom-cursor-dot {
-  background-color: #09090b;
-  box-shadow: 0 0 6px rgba(0, 0, 0, 0.4);
+  background-color: var(--cursor-color, #09090b);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--cursor-color, #09090b) 40%, transparent);
 }
 
 .custom-cursor-ring {
@@ -292,7 +310,7 @@ button {
   left: 0;
   width: 38px;
   height: 38px;
-  border: 1px solid rgba(255, 255, 255, 0.45);
+  border: 1px solid color-mix(in srgb, var(--cursor-color, #ffffff) 45%, transparent);
   border-radius: 50%;
   pointer-events: none;
   z-index: 99998;
@@ -300,30 +318,30 @@ button {
   opacity: 0;
   transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1),
               height 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.25s ease,
-              background-color 0.25s ease,
+              border-color 0.2s ease,
+              background-color 0.2s ease,
               opacity 0.2s ease,
-              box-shadow 0.25s ease;
+              box-shadow 0.2s ease;
   will-change: transform;
 }
 
 [data-theme="light"] .custom-cursor-ring {
-  border-color: rgba(0, 0, 0, 0.4);
+  border-color: color-mix(in srgb, var(--cursor-color, #09090b) 40%, transparent);
 }
 
 /* Hovering over clickable links/buttons */
 .cursor-hover .custom-cursor-ring {
   width: 56px;
   height: 56px;
-  border-color: rgba(255, 255, 255, 0.85);
-  background: rgba(255, 255, 255, 0.06);
-  box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+  border-color: color-mix(in srgb, var(--cursor-color, #ffffff) 85%, transparent);
+  background: color-mix(in srgb, var(--cursor-color, #ffffff) 7%, transparent);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--cursor-color, #ffffff) 16%, transparent);
 }
 
 [data-theme="light"] .cursor-hover .custom-cursor-ring {
-  border-color: rgba(0, 0, 0, 0.85);
-  background: rgba(0, 0, 0, 0.05);
-  box-shadow: 0 0 20px rgba(0, 0, 0, 0.08);
+  border-color: color-mix(in srgb, var(--cursor-color, #09090b) 85%, transparent);
+  background: color-mix(in srgb, var(--cursor-color, #09090b) 6%, transparent);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--cursor-color, #09090b) 12%, transparent);
 }
 
 /* Hovering over Project Showcase / Media Preview */

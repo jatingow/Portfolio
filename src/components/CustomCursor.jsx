@@ -1,5 +1,18 @@
 import { useEffect, useRef } from "react";
 
+function resolveCursorColor(rawValue, targetEl) {
+  if (!rawValue) return null;
+  const trimmed = rawValue.trim();
+  const varMatch = trimmed.match(/^var\(\s*(--[^,\s)]+)/);
+  if (varMatch && targetEl) {
+    const resolved = getComputedStyle(targetEl)
+      .getPropertyValue(varMatch[1])
+      .trim();
+    return resolved || trimmed;
+  }
+  return trimmed;
+}
+
 export default function CustomCursor() {
   const dotRef = useRef(null);
   const ringRef = useRef(null);
@@ -7,6 +20,7 @@ export default function CustomCursor() {
   const mousePos = useRef({ x: -100, y: -100 });
   const ringPos = useRef({ x: -100, y: -100 });
   const rafId = useRef(null);
+  const activeColorElRef = useRef(null);
 
   useEffect(() => {
     // Only enable on desktop pointer fine (mouse devices)
@@ -15,6 +29,16 @@ export default function CustomCursor() {
 
     // Apply custom cursor active flag to body
     document.body.classList.add("custom-cursor-active");
+
+    const applyCursorColor = (color) => {
+      if (color) {
+        dotRef.current?.style.setProperty("--cursor-color", color);
+        ringRef.current?.style.setProperty("--cursor-color", color);
+      } else {
+        dotRef.current?.style.removeProperty("--cursor-color");
+        ringRef.current?.style.removeProperty("--cursor-color");
+      }
+    };
 
     const handleMouseMove = (e) => {
       mousePos.current = { x: e.clientX, y: e.clientY };
@@ -26,6 +50,12 @@ export default function CustomCursor() {
       if (ringRef.current) {
         ringRef.current.style.opacity = "1";
       }
+
+      // Guard against unmounted/removed elements leaving a stale contextual colour
+      if (activeColorElRef.current && !activeColorElRef.current.isConnected) {
+        activeColorElRef.current = null;
+        applyCursorColor(null);
+      }
     };
 
     const handleMouseEnter = () => {
@@ -36,6 +66,8 @@ export default function CustomCursor() {
     const handleMouseLeave = () => {
       if (dotRef.current) dotRef.current.style.opacity = "0";
       if (ringRef.current) ringRef.current.style.opacity = "0";
+      activeColorElRef.current = null;
+      applyCursorColor(null);
     };
 
     const handleMouseDown = () => {
@@ -47,6 +79,19 @@ export default function CustomCursor() {
     };
 
     const handleMouseOver = (e) => {
+      const colorTarget = e.target.closest("[data-cursor-color]");
+      if (colorTarget) {
+        activeColorElRef.current = colorTarget;
+        const resolved = resolveCursorColor(
+          colorTarget.getAttribute("data-cursor-color"),
+          colorTarget
+        );
+        applyCursorColor(resolved);
+      } else if (activeColorElRef.current) {
+        activeColorElRef.current = null;
+        applyCursorColor(null);
+      }
+
       const viewTarget = e.target.closest("[data-cursor-view]");
       if (viewTarget) {
         document.body.classList.add("cursor-view");
@@ -57,7 +102,7 @@ export default function CustomCursor() {
       }
 
       const target = e.target.closest(
-        "a, button, [role='button'], input, textarea, select, [data-hover='true']"
+        "a, button, [role='button'], [role='tab'], input, textarea, select, [data-hover='true']"
       );
       if (target) {
         document.body.classList.add("cursor-hover");
@@ -93,6 +138,7 @@ export default function CustomCursor() {
       window.removeEventListener("mousedown", handleMouseDown);
       window.removeEventListener("mouseup", handleMouseUp);
       document.removeEventListener("mouseover", handleMouseOver);
+      applyCursorColor(null);
       document.body.classList.remove("cursor-hover");
       document.body.classList.remove("cursor-view");
       document.body.classList.remove("cursor-clicking");

@@ -4,42 +4,6 @@ import {
 } from "../config/codingProfiles";
 import styles from "./CodingProfiles.module.css";
 
-function LeetCodeLogo() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-      className={styles.platformLogo}
-    >
-      <path
-        d="M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0Zm-2.866 12.815a1.38 1.38 0 0 0-1.38 1.382 1.38 1.38 0 0 0 1.38 1.382H20.79a1.38 1.38 0 0 0 1.38-1.382 1.38 1.38 0 0 0-1.38-1.382z"
-        fill="#FFA116"
-      />
-    </svg>
-  );
-}
-
-function GeeksforGeeksLogo() {
-  return (
-    <svg
-      width="18"
-      height="16"
-      viewBox="0 0 32 20"
-      fill="none"
-      aria-hidden="true"
-      className={styles.platformLogo}
-    >
-      <path
-        d="M14.5 10c0 3.59-2.91 6.5-6.5 6.5S1.5 13.59 1.5 10 4.41 3.5 8 3.5c1.82 0 3.46.75 4.64 1.95l-1.95 1.95A3.75 3.75 0 0 0 8 6.25 3.75 3.75 0 0 0 4.25 10 3.75 3.75 0 0 0 8 13.75c1.61 0 2.98-1.01 3.51-2.44H8V8.81h6.38c.08.39.12.78.12 1.19Zm16 0c0 3.59-2.91 6.5-6.5 6.5s-6.5-2.91-6.5-6.5 2.91-6.5 6.5-6.5c1.82 0 3.46.75 4.64 1.95l-1.95 1.95A3.75 3.75 0 0 0 24 6.25 3.75 3.75 0 0 0 20.25 10 3.75 3.75 0 0 0 24 13.75c1.61 0 2.98-1.01 3.51-2.44H24V8.81h6.38c.08.39.12.78.12 1.19Z"
-        fill="#2F8D46"
-      />
-    </svg>
-  );
-}
-
 export default function CodingProfileStats({
   platform,
   username,
@@ -48,6 +12,7 @@ export default function CodingProfileStats({
 }) {
   const isLeetCode = platform === "leetcode";
   const label = isLeetCode ? "LeetCode" : "GeeksforGeeks";
+  const logoSrc = isLeetCode ? "/logos/LeetCode.webp" : "/logos/GFG.svg";
   const profileUrl = isLeetCode
     ? getLeetCodeProfileUrl(username)
     : getGfgProfileUrl(username);
@@ -61,11 +26,32 @@ export default function CodingProfileStats({
   const mediumPct = lcTotal > 0 ? (medium / lcTotal) * 100 : 0;
   const hardPct = lcTotal > 0 ? (hard / lcTotal) * 100 : 0;
 
+  // GeeksforGeeks difficulty breakdown (basic, easy, medium, hard, school)
+  const gfgOrder = ["school", "basic", "easy", "medium", "hard"];
+  const gfgTiers = data?.difficultyBreakdown
+    ? gfgOrder
+        .map((tier) => {
+          const val = data.difficultyBreakdown[tier];
+          const count =
+            typeof val === "object" && val !== null ? val.count : val;
+          return count != null && count > 0 ? { tier, count } : null;
+        })
+        .filter(Boolean)
+    : [];
+
   return (
     <div className={styles.profileBlock}>
       <div className={styles.profileHeader}>
         <div className={styles.profileIdentity}>
-          {isLeetCode ? <LeetCodeLogo /> : <GeeksforGeeksLogo />}
+          <span className={styles.logoFrame}>
+            <img
+              src={logoSrc}
+              alt={`${label} logo`}
+              width={20}
+              height={20}
+              className={styles.platformLogo}
+            />
+          </span>
           <span className={styles.platformName}>{label}</span>
           {username && (
             <span className={styles.usernameHandle}>@{username}</span>
@@ -77,13 +63,16 @@ export default function CodingProfileStats({
             href={profileUrl}
             target="_blank"
             rel="noopener noreferrer"
+            data-cursor-color={isLeetCode ? "#FFA116" : "#2F8D46"}
             className={
               isLeetCode ? styles.lcExternalLink : styles.gfgExternalLink
             }
             aria-label={`Open ${label} profile for ${username}`}
           >
-            <span>Profile</span>
-            <span aria-hidden="true">↗</span>
+            <span className={styles.profileLinkLabel}>Profile</span>
+            <span className={styles.profileLinkArrow} aria-hidden="true">
+              ↗
+            </span>
           </a>
         )}
       </div>
@@ -102,27 +91,32 @@ export default function CodingProfileStats({
         </p>
       ) : isLeetCode ? (
         <div className={styles.statsBody}>
-          <div className={styles.primaryMetrics}>
-            <div className={styles.metricItem}>
-              <span className={styles.metricValue}>{lcTotal}</span>
-              <span className={styles.metricLabel}>Problems Solved</span>
+          {/* Primary Metric + Secondary Rankings */}
+          <div className={styles.metricsStack}>
+            <div className={styles.primaryMetric}>
+              <span className={styles.primaryValue}>{lcTotal}</span>
+              <span className={styles.primaryLabel}>Total Problems Solved</span>
             </div>
 
-            {data.globalRanking != null && (
-              <div className={styles.metricItem}>
-                <span className={styles.metricValue}>
-                  #{Number(data.globalRanking).toLocaleString()}
-                </span>
-                <span className={styles.metricLabel}>Global Rank</span>
-              </div>
-            )}
+            <div className={styles.secondaryMetrics}>
+              {data.globalRanking != null && (
+                <div className={styles.secondaryItem}>
+                  <span className={styles.secondaryValue}>
+                    #{Number(data.globalRanking).toLocaleString()}
+                  </span>
+                  <span className={styles.secondaryLabel}>Global Rank</span>
+                </div>
+              )}
 
-            {data.contestRating != null && (
-              <div className={styles.metricItem}>
-                <span className={styles.metricValue}>{data.contestRating}</span>
-                <span className={styles.metricLabel}>Contest Rating</span>
-              </div>
-            )}
+              {data.contestRating != null && (
+                <div className={styles.secondaryItem}>
+                  <span className={styles.secondaryValue}>
+                    {data.contestRating}
+                  </span>
+                  <span className={styles.secondaryLabel}>Contest Rating</span>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Segmented Difficulty Progress Bar */}
@@ -167,47 +161,77 @@ export default function CodingProfileStats({
         </div>
       ) : (
         <div className={styles.statsBody}>
-          <div className={styles.primaryMetrics}>
+          {/* Primary Metric + Secondary Score/Rank */}
+          <div className={styles.metricsStack}>
             {data.totalSolved != null && (
-              <div className={styles.metricItem}>
-                <span className={styles.metricValue}>{data.totalSolved}</span>
-                <span className={styles.metricLabel}>Problems Solved</span>
-              </div>
-            )}
-
-            {data.codingScore != null && (
-              <div className={styles.metricItem}>
-                <span className={styles.metricValue}>{data.codingScore}</span>
-                <span className={styles.metricLabel}>Coding Score</span>
-              </div>
-            )}
-
-            {data.instituteRank != null && (
-              <div className={styles.metricItem}>
-                <span className={styles.metricValue}>
-                  #{data.instituteRank}
+              <div className={styles.primaryMetric}>
+                <span className={styles.primaryValue}>{data.totalSolved}</span>
+                <span className={styles.primaryLabel}>
+                  Total Problems Solved
                 </span>
-                <span className={styles.metricLabel}>Institute Rank</span>
               </div>
             )}
+
+            <div className={styles.secondaryMetrics}>
+              {data.codingScore != null && (
+                <div className={styles.secondaryItem}>
+                  <span className={styles.secondaryValue}>
+                    {data.codingScore}
+                  </span>
+                  <span className={styles.secondaryLabel}>Coding Score</span>
+                </div>
+              )}
+
+              {data.instituteRank != null && (
+                <div className={styles.secondaryItem}>
+                  <span className={styles.secondaryValue}>
+                    #{Number(data.instituteRank).toLocaleString()}
+                  </span>
+                  <span className={styles.secondaryLabel}>Institute Rank</span>
+                </div>
+              )}
+            </div>
           </div>
 
-          {data.difficultyBreakdown && (
-            <div className={styles.difficultyCounts}>
-              {Object.entries(data.difficultyBreakdown).map(([tier, val]) => {
-                const count =
-                  typeof val === "object" && val !== null ? val.count : val;
-                if (count == null) return null;
-                return (
-                  <span key={tier} className={styles.gfgTier}>
+          {/* Difficulty Breakdown */}
+          {gfgTiers.length > 0 && (
+            <div className={styles.difficultySection}>
+              <div
+                className={styles.progressTrack}
+                role="img"
+                aria-label={`GFG difficulty breakdown: ${gfgTiers
+                  .map((t) => `${t.count} ${t.tier}`)
+                  .join(", ")}`}
+              >
+                {gfgTiers.map(({ tier, count }) => {
+                  const total =
+                    data.totalSolved ||
+                    gfgTiers.reduce((acc, t) => acc + t.count, 0);
+                  const pct = total > 0 ? (count / total) * 100 : 0;
+                  return (
+                    <div
+                      key={tier}
+                      className={styles[`gfgBar_${tier}`] || styles.barEasy}
+                      style={{ width: `${pct}%` }}
+                    />
+                  );
+                })}
+              </div>
+
+              <div className={styles.difficultyCounts}>
+                {gfgTiers.map(({ tier, count }) => (
+                  <span
+                    key={tier}
+                    className={styles[`gfgText_${tier}`] || styles.gfgTier}
+                  >
                     {tier} {count}
                   </span>
-                );
-              })}
+                ))}
+              </div>
             </div>
           )}
 
-          {data.isOutdated && (
+          {(data.isOutdated || data.historyOutdated) && (
             <p className={styles.staleHint}>
               Cached data may be outdated (last sync failed).
             </p>

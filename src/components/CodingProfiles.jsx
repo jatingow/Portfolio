@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from "framer-motion";
 import { useCodingStats } from "../hooks/useCodingStats";
 import CodingProfileStats from "./CodingProfileStats";
 import CodingActivityHeatmap from "./CodingActivityHeatmap";
@@ -15,6 +16,7 @@ function formatSyncDate(isoString) {
 }
 
 export default function CodingProfiles() {
+  const prefersReducedMotion = useReducedMotion();
   const {
     loading,
     error,
@@ -28,7 +30,10 @@ export default function CodingProfiles() {
   const syncedLabel = formatSyncDate(lastSynced);
 
   return (
-    <section
+    <motion.section
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
       className={styles.section}
       aria-label="Algorithmic Practice"
     >
@@ -63,11 +68,11 @@ export default function CodingProfiles() {
         />
       </div>
 
-      {/* Shared 12-Month Interactive Submission Heatmap */}
+      {/* Shared 12-Month Interactive Coding Activity Heatmap */}
       <CodingActivityHeatmap
         leetcode={leetcode}
         geeksforgeeks={geeksforgeeks}
       />
-    </section>
+    </motion.section>
   );
 }

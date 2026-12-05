@@ -105,10 +105,60 @@ async function fetchLeetCode(username) {
   };
 }
 
-async function fetchGeeksforGeeks(username) {
+async function fetchGeeksforGeeksSolvedHistory(username) {
+  const response = await fetch(
+    "https://practiceapi.geeksforgeeks.org/api/v1/user/problems/submissions/",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "User-Agent": "Mozilla/5.0 (compatible; PortfolioSync/1.0)",
+      },
+      body: JSON.stringify({
+        handle: username,
+        requestType: "",
+        year: "",
+        month: "",
+      }),
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(`GFG submissions HTTP ${response.status}`);
+  }
+
+  const payload = await response.json();
+  if (payload?.status === "failed" || !payload?.result) {
+    throw new Error("GFG solved-problem history unavailable");
+  }
+
+  const difficultyBreakdown = {};
+  const solvedByDate = {};
+
+  for (const [difficulty, problems] of Object.entries(payload.result)) {
+    const entries = Object.values(problems || {});
+    difficultyBreakdown[difficulty.toLowerCase()] = entries.length;
+
+    for (const item of entries) {
+      if (!item?.user_subtime) continue;
+      // GFG user_subtime is "YYYY-MM-DD HH:MM:SS" (IST +05:30); normalize to UTC YYYY-MM-DD
+      const isoCandidate = `${item.user_subtime.replace(" ", "T")}+05:30`;
+      const parsed = new Date(isoCandidate);
+      if (!Number.isNaN(parsed.getTime())) {
+        const dateKey = toUtcDateKey(parsed);
+        solvedByDate[dateKey] = (solvedByDate[dateKey] || 0) + 1;
+      }
+    }
+  }
+
+  return { difficultyBreakdown, solvedByDate };
+}
+
+async function fetchGeeksforGeeks(username, existingGfg = null) {
   if (!username) return null;
 
-  // GFG does not offer an official public API; parse public Next.js SSR/RSC payload
+  // 1. Fetch profile summary (total_problems_solved, score, institute_rank)
   const url = getGfgProfileUrl(username);
   const response = await fetch(url, {
     headers: {
@@ -122,45 +172,51 @@ async function fetchGeeksforGeeks(username) {
 
   const html = await response.text();
 
-  // 1. Try legacy __NEXT_DATA__ if present
-  const nextDataMatch = html.match(
-    /<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/
-  );
-
-  if (nextDataMatch) {
-    const nextData = JSON.parse(nextDataMatch[1]);
-    const userInfo =
-      nextData?.props?.pageProps?.userInfo ||
-      nextData?.props?.pageProps?.userData ||
-      null;
-
-    if (userInfo) {
-      return {
-        username,
-        totalSolved: userInfo.total_problems_solved ?? null,
-        codingScore: userInfo.score ?? null,
-        instituteRank: userInfo.institute_rank || null,
-        difficultyBreakdown: userInfo.solvedStats || null,
-        submissionsByDate: userInfo.submissionsByDate || null,
-        fetchedAt: new Date().toISOString(),
-        isOutdated: false,
-      };
-    }
-  }
-
-  // 2. Parse Next.js App Router escaped RSC payload
   const extractInt = (key) => {
     const match = html.match(new RegExp(`\\\\"${key}\\\\":(\\d+|null)`));
     if (!match || match[1] === "null") return null;
     return Number(match[1]);
   };
 
-  const totalSolved = extractInt("total_problems_solved");
-  const codingScore = extractInt("score");
-  const instituteRank = extractInt("institute_rank");
+  let totalSolved = extractInt("total_problems_solved");
+  let codingScore = extractInt("score");
+  let instituteRank = extractInt("institute_rank");
+
+  // Fallback to __NEXT_DATA__ if present
+  if (totalSolved === null && codingScore === null) {
+    const nextDataMatch = html.match(
+      /<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/
+    );
+    if (nextDataMatch) {
+      const nextData = JSON.parse(nextDataMatch[1]);
+      const userInfo =
+        nextData?.props?.pageProps?.userInfo ||
+        nextData?.props?.pageProps?.userData ||
+        null;
+      if (userInfo) {
+        totalSolved = userInfo.total_problems_solved ?? null;
+        codingScore = userInfo.score ?? null;
+        instituteRank = userInfo.institute_rank || null;
+      }
+    }
+  }
 
   if (totalSolved === null && codingScore === null && instituteRank === null) {
     throw new Error("GeeksforGeeks public profile data unavailable");
+  }
+
+  // 2. Fetch solved-problem history & user_subtime timestamps
+  let difficultyBreakdown = existingGfg?.difficultyBreakdown ?? null;
+  let submissionsByDate = existingGfg?.submissionsByDate ?? null;
+  let historyOutdated = false;
+
+  try {
+    const history = await fetchGeeksforGeeksSolvedHistory(username);
+    difficultyBreakdown = history.difficultyBreakdown;
+    submissionsByDate = history.solvedByDate;
+  } catch (err) {
+    console.warn(`GFG solved history sync failed (${err.message}); preserving cached history if any.`);
+    historyOutdated = Boolean(submissionsByDate);
   }
 
   return {
@@ -168,8 +224,9 @@ async function fetchGeeksforGeeks(username) {
     totalSolved,
     codingScore,
     instituteRank,
-    difficultyBreakdown: null,
-    submissionsByDate: null,
+    difficultyBreakdown,
+    submissionsByDate,
+    historyOutdated,
     fetchedAt: new Date().toISOString(),
     isOutdated: false,
   };
@@ -197,7 +254,7 @@ async function main() {
 
   if (gfgUser) {
     try {
-      nextGfg = await fetchGeeksforGeeks(gfgUser);
+      nextGfg = await fetchGeeksforGeeks(gfgUser, existing.geeksforgeeks);
       console.log(`Synced GeeksforGeeks profile: ${gfgUser}`);
     } catch (err) {
       console.warn(`GeeksforGeeks sync failed (${err.message}); retaining cache.`);

@@ -41,15 +41,13 @@
   color: var(--tx);
 }
 
-.branchDot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
+.branchIcon {
   flex-shrink: 0;
+  display: block;
 }
 
 .dimmed {
-  opacity: 0.35;
+  opacity: 0.52;
 }
 
 .svgContainer {
@@ -70,12 +68,14 @@
 .yearLabel {
   font-family: var(--font-mono);
   font-size: 11px;
-  fill: var(--tx-dim);
+  font-weight: 500;
+  fill: var(--tx-muted);
   letter-spacing: 0.04em;
 }
 
 .yearRule {
-  stroke: var(--border);
+  stroke: var(--border-hover);
+  stroke-opacity: 0.55;
   stroke-width: 1;
   stroke-dasharray: 2 4;
 }
@@ -93,7 +93,7 @@
 }
 
 .branchDimmed {
-  opacity: 0.22;
+  opacity: 0.42;
 }
 
 .commitNode {
@@ -142,13 +142,6 @@
   font-weight: 600;
   color: var(--tx);
   line-height: 1.3;
-}
-
-.graphHint {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--tx-dim);
-  letter-spacing: 0.02em;
 }
 
 @media (max-width: 899px) {
