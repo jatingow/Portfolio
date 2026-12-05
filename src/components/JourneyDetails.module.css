@@ -1,0 +1,243 @@
+.detailsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.metaBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--tx-muted);
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.branchTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--tx);
+  font-weight: 600;
+}
+
+.branchIndicator {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.metaDivider {
+  color: var(--tx-dim);
+}
+
+.durationText {
+  color: var(--accent-cyan);
+  font-weight: 500;
+}
+
+.typeLabel {
+  color: var(--tx-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.68rem;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.roleTitle {
+  font-family: var(--font-bricolage), sans-serif;
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--tx);
+}
+
+.organization {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tx-muted);
+}
+
+.bodyBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.summary {
+  font-family: var(--font-jakarta), sans-serif;
+  font-size: 1.02rem;
+  font-weight: 500;
+  line-height: 1.65;
+  color: var(--tx);
+}
+
+.description {
+  font-family: var(--font-jakarta), sans-serif;
+  font-size: 0.94rem;
+  line-height: 1.7;
+  color: var(--tx-muted);
+}
+
+.listsGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+@media (min-width: 720px) {
+  .listsGrid {
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+}
+
+.listSection {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.subHeading {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tx-dim);
+}
+
+.editorialList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.editorialListItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-family: var(--font-jakarta), sans-serif;
+  font-size: 0.89rem;
+  line-height: 1.6;
+  color: var(--tx-muted);
+}
+
+.bullet {
+  color: var(--accent-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.footerRow {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.techGroup,
+.linksGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.techTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.techTag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--tx-muted);
+  border: 1px solid var(--border);
+  padding: 3px 9px;
+  border-radius: 3px;
+}
+
+.linksList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.extLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--accent-cyan);
+  border-bottom: 1px solid transparent;
+  padding-bottom: 1px;
+  transition: border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.extLink:hover,
+.extLink:focus-visible {
+  border-bottom-color: var(--accent-cyan);
+}
+
+.extLink:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 3px;
+}
+
+/* Empty state for unpopulated branches (e.g. Professional Experience) */
+.emptyState {
+  padding: 2rem 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.emptyBranch {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--accent-cyan);
+}
+
+.emptyTitle {
+  font-family: var(--font-bricolage), sans-serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--tx);
+}
+
+.emptyDesc {
+  font-family: var(--font-jakarta), sans-serif;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--tx-muted);
+  max-width: 560px;
+}
+
+.emptyDesc code {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--tx);
+  border-bottom: 1px solid var(--border-hover);
+}

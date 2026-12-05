@@ -14,7 +14,7 @@ export default function Certifications() {
           transition={{ duration: 0.6 }}
           className="section-header-eyebrow"
         >
-          <div className="section-tag">
+          <div className={`section-tag ${styles.headingTag}`}>
             <span>CREDENTIALS</span>
           </div>
         </motion.div>

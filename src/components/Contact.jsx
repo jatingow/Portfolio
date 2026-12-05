@@ -14,7 +14,7 @@ export default function Contact() {
           transition={{ duration: 0.6 }}
           className="section-header-eyebrow"
         >
-          <div className="section-tag">
+          <div className={`section-tag ${styles.headingTag}`}>
             <span>GET IN TOUCH</span>
           </div>
         </motion.div>

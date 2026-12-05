@@ -1,0 +1,163 @@
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import styles from "./JourneyDetails.module.css";
+
+export default function JourneyDetails({ commit, branch, direction = 1 }) {
+  const prefersReducedMotion = useReducedMotion();
+
+  if (!commit) {
+    return (
+      <div className={styles.emptyState}>
+        <p className={styles.emptyBranch}>git log --branch=work</p>
+        <h3 className={styles.emptyTitle}>No Professional Experience Entries Yet</h3>
+        <p className={styles.emptyDesc}>
+          No employment or internship milestones have been added to the portfolio
+          data yet. Future work branches can be added in{" "}
+          <code>src/data/journeyData.js</code> and will render automatically.
+        </p>
+      </div>
+    );
+  }
+
+  const branchColor = branch
+    ? `var(${branch.colorVar}, ${branch.fallbackColor})`
+    : "var(--accent-cyan)";
+
+  const variants = prefersReducedMotion
+    ? {
+        initial: { opacity: 0 },
+        animate: { opacity: 1 },
+        exit: { opacity: 0 },
+      }
+    : {
+        initial: { opacity: 0, y: direction * 12 },
+        animate: { opacity: 1, y: 0 },
+        exit: { opacity: 0, y: direction * -10 },
+      };
+
+  return (
+    <AnimatePresence mode="wait">
+      <motion.article
+        key={commit.id}
+        variants={variants}
+        initial="initial"
+        animate="animate"
+        exit="exit"
+        transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+        className={styles.detailsContainer}
+        aria-live="polite"
+      >
+        {/* Git-inspired metadata bar */}
+        <div className={styles.metaBar}>
+          <span className={styles.branchTag}>
+            <span
+              className={styles.branchIndicator}
+              style={{ backgroundColor: branchColor }}
+              aria-hidden="true"
+            />
+            <span>branch: {commit.branchId}</span>
+          </span>
+          <span className={styles.metaDivider} aria-hidden="true">
+            /
+          </span>
+          <span className={styles.durationText}>{commit.duration}</span>
+          {commit.type && (
+            <>
+              <span className={styles.metaDivider} aria-hidden="true">
+                /
+              </span>
+              <span className={styles.typeLabel}>{commit.type}</span>
+            </>
+          )}
+        </div>
+
+        {/* Title & Organisation */}
+        <header className={styles.header}>
+          <h3 className={styles.roleTitle}>{commit.role}</h3>
+          <p className={styles.organization}>{commit.organization}</p>
+        </header>
+
+        {/* Description */}
+        <div className={styles.bodyBlock}>
+          {commit.summary && <p className={styles.summary}>{commit.summary}</p>}
+          {commit.description && (
+            <p className={styles.description}>{commit.description}</p>
+          )}
+        </div>
+
+        {/* Responsibilities & Achievements in clean editorial columns */}
+        {(commit.responsibilities?.length > 0 ||
+          commit.achievements?.length > 0) && (
+          <div className={styles.listsGrid}>
+            {commit.responsibilities?.length > 0 && (
+              <div className={styles.listSection}>
+                <h4 className={styles.subHeading}>Responsibilities</h4>
+                <ul className={styles.editorialList}>
+                  {commit.responsibilities.map((item, idx) => (
+                    <li key={idx} className={styles.editorialListItem}>
+                      <span className={styles.bullet} aria-hidden="true">
+                        —
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {commit.achievements?.length > 0 && (
+              <div className={styles.listSection}>
+                <h4 className={styles.subHeading}>Key Highlights</h4>
+                <ul className={styles.editorialList}>
+                  {commit.achievements.map((item, idx) => (
+                    <li key={idx} className={styles.editorialListItem}>
+                      <span className={styles.bullet} aria-hidden="true">
+                        →
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Technologies */}
+        {commit.technologies?.length > 0 && (
+          <div className={styles.footerRow}>
+            <div className={styles.techGroup}>
+              <span className={styles.subHeading}>Stack & Concepts</span>
+              <div className={styles.techTags}>
+                {commit.technologies.map((tech) => (
+                  <span key={tech} className={styles.techTag}>
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {commit.links?.length > 0 && (
+              <div className={styles.linksGroup}>
+                <span className={styles.subHeading}>References</span>
+                <div className={styles.linksList}>
+                  {commit.links.map((link) => (
+                    <a
+                      key={link.href + link.label}
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.extLink}
+                    >
+                      <span>{link.label}</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </motion.article>
+    </AnimatePresence>
+  );
+}
