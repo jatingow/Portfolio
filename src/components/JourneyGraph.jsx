@@ -61,6 +61,7 @@ export default function JourneyGraph({
     return new Set(
       commits
         .filter((c) => {
+          if (activeFilter === "main") return c.category === "main";
           if (activeFilter === "education") return c.branchId === "education";
           if (activeFilter === "open-source") return c.branchId === "open-source";
           if (activeFilter === "professional") return c.category === "professional";

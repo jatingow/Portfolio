@@ -1,4 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import CodingProfiles from "./CodingProfiles";
 import styles from "./JourneyDetails.module.css";
 
 export default function JourneyDetails({ commit, branch, direction = 1 }) {
@@ -54,7 +55,7 @@ export default function JourneyDetails({ commit, branch, direction = 1 }) {
               style={{ backgroundColor: branchColor }}
               aria-hidden="true"
             />
-            <span>branch: {commit.branchId}</span>
+            <span>branch: {branch?.label || commit.branchId}</span>
           </span>
           <span className={styles.metaDivider} aria-hidden="true">
             /
@@ -84,42 +85,46 @@ export default function JourneyDetails({ commit, branch, direction = 1 }) {
           )}
         </div>
 
-        {/* Responsibilities & Achievements in clean editorial columns */}
-        {(commit.responsibilities?.length > 0 ||
-          commit.achievements?.length > 0) && (
-          <div className={styles.listsGrid}>
-            {commit.responsibilities?.length > 0 && (
-              <div className={styles.listSection}>
-                <h4 className={styles.subHeading}>Responsibilities</h4>
-                <ul className={styles.editorialList}>
-                  {commit.responsibilities.map((item, idx) => (
-                    <li key={idx} className={styles.editorialListItem}>
-                      <span className={styles.bullet} aria-hidden="true">
-                        —
-                      </span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+        {/* Responsibilities & Highlights (for non-engineering) or Algorithmic Practice (for engineering) */}
+        {commit.branchId === "education" ? (
+          <CodingProfiles />
+        ) : (
+          (commit.responsibilities?.length > 0 ||
+            commit.achievements?.length > 0) && (
+            <div className={styles.listsGrid}>
+              {commit.responsibilities?.length > 0 && (
+                <div className={styles.listSection}>
+                  <h4 className={styles.subHeading}>Responsibilities</h4>
+                  <ul className={styles.editorialList}>
+                    {commit.responsibilities.map((item, idx) => (
+                      <li key={idx} className={styles.editorialListItem}>
+                        <span className={styles.bullet} aria-hidden="true">
+                          —
+                        </span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
-            {commit.achievements?.length > 0 && (
-              <div className={styles.listSection}>
-                <h4 className={styles.subHeading}>Key Highlights</h4>
-                <ul className={styles.editorialList}>
-                  {commit.achievements.map((item, idx) => (
-                    <li key={idx} className={styles.editorialListItem}>
-                      <span className={styles.bullet} aria-hidden="true">
-                        →
-                      </span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
+              {commit.achievements?.length > 0 && (
+                <div className={styles.listSection}>
+                  <h4 className={styles.subHeading}>Key Highlights</h4>
+                  <ul className={styles.editorialList}>
+                    {commit.achievements.map((item, idx) => (
+                      <li key={idx} className={styles.editorialListItem}>
+                        <span className={styles.bullet} aria-hidden="true">
+                          →
+                        </span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )
         )}
 
         {/* Technologies */}

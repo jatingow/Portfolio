@@ -43,17 +43,18 @@ export const experience = [
   },
   {
     id: "02",
-    role: "B.E. Computer Science & Engineering",
+    role: "B.Tech. Computer Science & Engineering with Specialization in AI & ML",
     org: "CS Engineering · India",
     period: "2023 — Present",
     type: "Academics",
-    desc: "Rigorous focus on Data Structures & Algorithms, Operating Systems, Database Management Systems, and Software Architecture. Constantly translating academic theory into real-world software.",
+    desc: "Rigorous focus on Data Structures & Algorithms, Operating Systems, Database Management Systems, Computer Networks, Discrete Mathematics, AI, Machine Learning, and Artificial Neural Networks.",
     highlights: [
       "In-depth analysis of algorithmic time/space complexities in C++ & Java",
       "Relational database design, query optimization, and normalization",
-      "Operating system principles: process concurrency, memory management, file systems"
+      "Operating system principles: process concurrency, memory management, file systems",
+      "Artificial Intelligence (AI), Machine Learning, and Artificial Neural Networks"
     ],
-    tags: ["DSA", "Operating Systems", "DBMS", "C++", "Java", "Computer Networks"],
+    tags: ["DSA", "Operating Systems", "DBMS", "Computer Networks", "AI & ML", "Neural Networks"],
   },
 ];
 

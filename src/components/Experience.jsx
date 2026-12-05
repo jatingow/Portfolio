@@ -21,6 +21,7 @@ export default function Experience() {
 
   // Only show filters that have backing commits (hide unnecessary filters when data is insufficient)
   const availableFilters = useMemo(() => {
+    const hasMain = journeyCommits.some((c) => c.category === "main");
     const hasEducation = journeyCommits.some((c) => c.branchId === "education");
     const hasOpenSource = journeyCommits.some(
       (c) => c.branchId === "open-source"
@@ -31,6 +32,7 @@ export default function Experience() {
 
     return journeyFilters.filter((f) => {
       if (f.id === "all") return true;
+      if (f.id === "main") return hasMain;
       if (f.id === "education") return hasEducation;
       if (f.id === "open-source") return hasOpenSource;
       if (f.id === "professional") return hasProfessional;
@@ -52,6 +54,7 @@ export default function Experience() {
     if (filterId === "all") return;
 
     const matchingCommit = journeyCommits.find((c) => {
+      if (filterId === "main") return c.category === "main";
       if (filterId === "education") return c.branchId === "education";
       if (filterId === "open-source") return c.branchId === "open-source";
       if (filterId === "professional") return c.category === "professional";

@@ -1,0 +1,33 @@
+name: Sync Coding Profile Stats
+
+on:
+  schedule:
+    # Run once every 24 hours at 00:00 UTC
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Fetch LeetCode and GeeksforGeeks stats
+        run: node scripts/fetch-coding-stats.mjs
+
+      - name: Commit updated stats cache
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/data/coding-stats.json
+          git diff --staged --quiet || git commit -m "chore: sync coding profile stats"
+          git push

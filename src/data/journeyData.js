@@ -9,15 +9,16 @@ const todoProject = projects.find((p) => p.title === "To-Do List");
 
 /**
  * Branch definitions for the Git-inspired Journey graph.
- * `lane` determines horizontal track index (0 = main, 1 = education, 2 = open-source, etc.)
- * `startYear` and `endYear` control where the branch forks from `main` and where it ends.
+ * - `main`: Started developing in 2023 & learned full-stack development
+ * - `education`: B.E. Computer Science & Engineering at SRM Institute of Science & Technology
+ * - `open-source`: Open-source contributions starting in 2024
  */
 export const journeyBranches = [
   {
     id: "main",
     label: "main",
-    title: "Overall Development",
-    category: "all",
+    title: "Full-Stack Development (2023 — Present)",
+    category: "main",
     lane: 0,
     colorVar: "--accent-cyan",
     fallbackColor: "#38bdf8",
@@ -27,8 +28,8 @@ export const journeyBranches = [
   },
   {
     id: "education",
-    label: "education",
-    title: "Computer Science & Engineering",
+    label: "engineering",
+    title: "SRM Institute of Science & Technology",
     category: "education",
     lane: 1,
     colorVar: "--accent-purple",
@@ -47,7 +48,7 @@ export const journeyBranches = [
     fallbackColor: "#10b981",
     startYear: 2024,
     endYear: 2026,
-    forkFrom: { branchId: "main", yRatio: 0.45 },
+    forkFrom: { branchId: "main", yRatio: 0.44 },
   },
 ];
 
@@ -64,24 +65,21 @@ export const journeyCommits = [
     year: "2023",
     dateLabel: "2023",
     yRatio: 0.12,
-    title: "Started Software Engineering Journey",
-    role: "Full-Stack Developer & CS Student",
+    title: "Started Full-Stack Development (2023)",
+    role: "Full-Stack Development Journey",
     organization: personalInfo.location,
-    duration: "2023 — Present (~3 Years)",
-    type: "Core Track",
-    summary: personalInfo.bioLead,
+    duration: "2023 — Present",
+    type: "Main Timeline",
+    summary:
+      "Started developing in 2023 and learned full-stack development, building modern web applications from frontend interfaces to backend APIs.",
     description: personalInfo.bioDetails[0],
     responsibilities: [
-      "Built foundational fluency in JavaScript (ES6+), Python, C++, and modern web standards",
+      "Learned full-stack development with React, Next.js, JavaScript (ES6+), Python, and backend systems",
       "Focused on clean architecture, responsive UI systems, and core web performance",
     ],
-    achievements: [
-      personalInfo.bioDetails[1],
-    ],
-    technologies: ["JavaScript (ES6+)", "Python", "C++", "HTML5 & Modern CSS", "Git"],
-    links: [
-      { label: "GitHub Profile", href: "https://github.com/jatingow" },
-    ],
+    achievements: [personalInfo.bioDetails[1]],
+    technologies: ["React", "Next.js", "JavaScript (ES6+)", "Python", "HTML5 & Modern CSS", "Git"],
+    links: [{ label: "GitHub Profile", href: "https://github.com/jatingow" }],
   },
   {
     id: "edu-cs-degree",
@@ -92,17 +90,32 @@ export const journeyCommits = [
     yRatio: 0.28,
     title: eduExperience.role,
     role: eduExperience.role,
-    organization: eduExperience.org,
+    organization: "SRM Institute of Science & Technology",
     duration: eduExperience.period,
-    type: eduExperience.type,
-    summary: "Undergraduate Computer Science & Engineering degree running in parallel with practical full-stack engineering.",
-    description: eduExperience.desc,
-    responsibilities: [
-      "Translating core computer science theory into production-oriented software projects",
-      "Solving algorithmic and systems-level problems in C++ and Java",
+    type: "Engineering Degree",
+    summary:
+      "Pursued Computer Science & Engineering at SRM Institute of Science & Technology, building a strong foundation in core systems and theory.",
+    description:
+      "Learned foundational computer science concepts including Data Structures & Algorithms (DSA), Operating Systems (OS), Computer Networks, Discrete Mathematics, Database Management Systems (DBMS), Artificial Intelligence (AI), Machine Learning, and Artificial Neural Networks.",
+    achievements: [
+      "Data Structures & Algorithms (DSA) and algorithmic complexity analysis",
+      "Operating Systems (OS): process concurrency, memory management, and file systems",
+      "Computer Networks, Discrete Mathematics, and Database Management Systems (DBMS)",
+      "Artificial Intelligence (AI), Machine Learning, and Artificial Neural Networks",
     ],
-    achievements: eduExperience.highlights,
-    technologies: eduExperience.tags,
+    technologies: [
+      "C",
+      "C++",
+      "Python",
+      "Java",
+      "TensorFlow",
+      "NumPy",
+      "scikit-learn",
+      "PyTorch",
+      "Jupyter",
+      "FastAPI",
+      "Flask",
+    ],
     links: [],
   },
   {
@@ -111,15 +124,16 @@ export const journeyCommits = [
     category: "main",
     year: "2024",
     dateLabel: "2024",
-    yRatio: 0.5,
+    yRatio: 0.48,
     title: "Shipped WatchIt & To-Do List",
-    role: "Full-Stack & Frontend Builder",
-    organization: "Independent Projects",
+    role: "Full-Stack & Frontend Projects",
+    organization: "Main Timeline · Self-Built",
     duration: "2024",
-    type: "Product Engineering",
-    summary: "Designed and shipped full-stack AI movie discovery and client-side productivity tooling.",
+    type: "Full-Stack Build",
+    summary:
+      "Applied full-stack development skills to build WatchIt (Python Flask + Google Gemini AI + TMDB) and a client-side To-Do List app.",
     description:
-      "Combined Python Flask, Google Gemini AI, and TMDB streaming APIs in WatchIt, alongside a zero-telemetry neo-brutalist task manager built with vanilla JavaScript and LocalStorage.",
+      "Combined Python Flask, Google Gemini AI, and TMDB streaming APIs in WatchIt, alongside a zero-telemetry neo-brutalist To-Do List web app with LocalStorage persistence.",
     responsibilities: [
       "Architected Flask + JavaScript recommendation flows powered by Google Gemini AI and TMDB API",
       "Built client-side state persistence and interactive progress tracking with zero telemetry",
@@ -136,19 +150,55 @@ export const journeyCommits = [
     ].filter(Boolean),
   },
   {
+    id: "edu-subject-projects",
+    branchId: "education",
+    category: "education",
+    year: "2023 — Present",
+    dateLabel: "2023 — Present",
+    yRatio: 0.62,
+    title: "Engineering Subject & Coursework Builds",
+    role: "Subject & Lab Implementations",
+    organization: "SRM Institute of Science & Technology",
+    duration: "2023 — Present",
+    type: "Subject Coursework",
+    summary:
+      "Coursework and lab implementations built for university engineering subjects at SRM Institute of Science & Technology.",
+    description:
+      "Applied core concepts across DSA, Operating Systems, Computer Networks, Discrete Mathematics, DBMS, AI, Machine Learning, and Artificial Neural Networks through structured lab and subject builds.",
+    achievements: [
+      "Implemented DSA, OS, networking, and AI/ML concepts using C, C++, Python, and Java",
+      "Designed relational schemas and queries for DBMS coursework",
+    ],
+    technologies: [
+      "C",
+      "C++",
+      "Python",
+      "Java",
+      "TensorFlow",
+      "NumPy",
+      "scikit-learn",
+      "PyTorch",
+      "Jupyter",
+      "FastAPI",
+      "Flask",
+    ],
+    links: [],
+  },
+  {
     id: "oss-contributor-2024",
     branchId: "open-source",
     category: "open-source",
     year: "2024",
     dateLabel: "2024 — Present",
-    yRatio: 0.68,
+    yRatio: 0.72,
     title: ossExperience.role,
     role: ossExperience.role,
     organization: ossExperience.org,
     duration: ossExperience.period,
     type: ossExperience.type,
     showLedger: true,
-    summary: "Contributing bug fixes, performance improvements, and developer documentation across modern web repositories.",
+    summary:
+      "Contributing bug fixes, performance improvements, and developer documentation across modern web repositories.",
     description: ossExperience.desc,
     responsibilities: [
       "Collaborating with international maintainers through asynchronous Git workflows and code reviews",
@@ -156,9 +206,7 @@ export const journeyCommits = [
     ],
     achievements: ossExperience.highlights,
     technologies: ossExperience.tags,
-    links: [
-      { label: "GitHub Contributions", href: "https://github.com/jatingow" },
-    ],
+    links: [{ label: "GitHub Contributions", href: "https://github.com/jatingow" }],
   },
   {
     id: "main-privacy-systems-2025",
@@ -167,12 +215,13 @@ export const journeyCommits = [
     year: "2025",
     dateLabel: "2025 — Present",
     yRatio: 0.88,
-    title: "Next.js & Privacy-First Tooling (Stitch)",
-    role: "Full-Stack Developer",
-    organization: "Independent Engineering",
+    title: "Shipped Stitch (Next.js PDF Utility)",
+    role: "Full-Stack & Privacy-First Tooling",
+    organization: "Main Timeline · Self-Built",
     duration: "2025 — Present",
-    type: "Modern Web Architecture",
-    summary: "Building high-speed, client-first web utilities and interactive React/Next.js applications.",
+    type: "Full-Stack Build",
+    summary:
+      "Built Stitch, a privacy-first client-side image-to-PDF builder using Next.js, React, and Canvas API.",
     description: stitchProject
       ? stitchProject.desc
       : "Building modern Next.js and React applications focused on speed, privacy, and clean UX.",
@@ -193,40 +242,21 @@ export const journeyCommits = [
 
 export const journeyFilters = [
   { id: "all", label: "All" },
-  { id: "education", label: "Education" },
+  { id: "main", label: "Main (Full-Stack)" },
+  { id: "education", label: "Engineering" },
   { id: "open-source", label: "Open Source" },
   { id: "professional", label: "Professional Experience" },
 ];
 
 export const timelineMarkers = [
   { label: "2023", yRatio: 0.12 },
-  { label: "2024", yRatio: 0.5 },
-  { label: "2025", yRatio: 0.8 },
+  { label: "2024", yRatio: 0.48 },
+  { label: "2025", yRatio: 0.84 },
   { label: "Present", yRatio: 0.96 },
 ];
 
 /**
  * Verified Open-Source Contribution Ledger.
  * Add verified PRs / commits here without changing any UI code.
- *
- * Schema per entry:
- * {
- *   id: string,
- *   repo: string,               // e.g. "owner/repo"
- *   title: string,              // PR or commit title
- *   type: "bugfix" | "feature" | "docs" | "refactor",
- *   date: string,               // e.g. "2024-11"
- *   status: "merged" | "open" | "committed",
- *   summary: string,
- *   url: string,                // Direct GitHub PR/commit URL
- *   diffStats?: { additions: number, deletions: number },
- *   context?: {
- *     problem?: string,
- *     approach?: string,
- *     changes?: string,
- *     impact?: string,
- *   },
- *   diff?: Array<{ type: "add" | "del" | "ctx", line: string }>,
- * }
  */
 export const openSourceContributions = [];
