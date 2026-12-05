@@ -1,8 +1,39 @@
-import { motion } from "framer-motion";
-import { certifications } from "../data/data";
+import { useCallback, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { credentialsDeck } from "../data/credentialsData";
+import CredentialDirectory from "./CredentialDirectory";
+import CertificateViewer from "./CertificateViewer";
 import styles from "./Certifications.module.css";
 
 export default function Certifications() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isViewerOpen, setIsViewerOpen] = useState(false);
+  const triggerRefs = useRef({});
+  const activeTriggerRef = useRef(null);
+
+  const total = credentialsDeck.length;
+
+  const registerTriggerRef = useCallback((id, el) => {
+    triggerRefs.current[id] = el;
+  }, []);
+
+  const handleViewCredential = useCallback((cred) => {
+    const idx = credentialsDeck.findIndex((c) => c.id === cred.id);
+    if (idx !== -1) {
+      setActiveIndex(idx);
+    }
+    activeTriggerRef.current = triggerRefs.current[cred.id] || null;
+    setIsViewerOpen(true);
+  }, []);
+
+  const handleNext = useCallback(() => {
+    setActiveIndex((prev) => (prev + 1) % total);
+  }, [total]);
+
+  const handlePrev = useCallback(() => {
+    setActiveIndex((prev) => (prev - 1 + total) % total);
+  }, [total]);
+
   return (
     <section className={styles.section} id="certifications">
       <div className="container">
@@ -10,8 +41,8 @@ export default function Certifications() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, margin: "0px 0px -50px 0px" }}
-          transition={{ duration: 0.6 }}
+          viewport={{ once: true, margin: "0px 0px -50px 0px" }}
+          transition={{ duration: 0.55 }}
           className="section-header-eyebrow"
         >
           <div className={`section-tag ${styles.headingTag}`}>
@@ -19,37 +50,28 @@ export default function Certifications() {
           </div>
         </motion.div>
 
-
-        <div className={styles.grid}>
-          {certifications.map((cert, idx) => (
-            <motion.div
-              key={cert.id}
-              initial={{ opacity: 0, y: 25 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: false, margin: "0px 0px -40px 0px" }}
-              transition={{ duration: 0.5, delay: idx * 0.1 }}
-              className={styles.card}
-            >
-              <div className={styles.cardTop}>
-                <span className={styles.cardId}>{cert.id}</span>
-                <span className={styles.badge}>{cert.badge}</span>
-              </div>
-
-              <div className={styles.orgRow}>
-                <span className={styles.orgName}>{cert.org}</span>
-                <span className={styles.year}>{cert.year}</span>
-              </div>
-
-              <h3 className={styles.certName}>{cert.name}</h3>
-              <p className={styles.desc}>{cert.desc}</p>
-
-              <div className={styles.cardFooter}>
-                <span className={styles.verifiedIcon}>✓ Verified Credential</span>
-              </div>
-            </motion.div>
-          ))}
-        </div>
+        <CredentialDirectory
+          credentials={credentialsDeck}
+          isViewerOpen={isViewerOpen}
+          onViewCredential={handleViewCredential}
+          registerTriggerRef={registerTriggerRef}
+        />
       </div>
+
+      {/* Morphing Document Viewer */}
+      <AnimatePresence>
+        {isViewerOpen && (
+          <CertificateViewer
+            isOpen={isViewerOpen}
+            credentials={credentialsDeck}
+            activeIndex={activeIndex}
+            onClose={() => setIsViewerOpen(false)}
+            onNext={handleNext}
+            onPrev={handlePrev}
+            returnFocusRef={activeTriggerRef}
+          />
+        )}
+      </AnimatePresence>
     </section>
   );
 }

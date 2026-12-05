@@ -21,6 +21,7 @@ export default function CustomCursor() {
   const ringPos = useRef({ x: -100, y: -100 });
   const rafId = useRef(null);
   const activeColorElRef = useRef(null);
+  const activeModeElRef = useRef(null);
 
   useEffect(() => {
     // Only enable on desktop pointer fine (mouse devices)
@@ -40,6 +41,14 @@ export default function CustomCursor() {
       }
     };
 
+    const clearCursorModes = () => {
+      document.body.classList.remove(
+        "cursor-inspect",
+        "cursor-grab",
+        "cursor-grabbing"
+      );
+    };
+
     const handleMouseMove = (e) => {
       mousePos.current = { x: e.clientX, y: e.clientY };
 
@@ -51,10 +60,14 @@ export default function CustomCursor() {
         ringRef.current.style.opacity = "1";
       }
 
-      // Guard against unmounted/removed elements leaving a stale contextual colour
+      // Guard against unmounted/removed elements leaving a stale contextual colour or mode
       if (activeColorElRef.current && !activeColorElRef.current.isConnected) {
         activeColorElRef.current = null;
         applyCursorColor(null);
+      }
+      if (activeModeElRef.current && !activeModeElRef.current.isConnected) {
+        activeModeElRef.current = null;
+        clearCursorModes();
       }
     };
 
@@ -67,15 +80,21 @@ export default function CustomCursor() {
       if (dotRef.current) dotRef.current.style.opacity = "0";
       if (ringRef.current) ringRef.current.style.opacity = "0";
       activeColorElRef.current = null;
+      activeModeElRef.current = null;
       applyCursorColor(null);
+      clearCursorModes();
     };
 
     const handleMouseDown = () => {
       document.body.classList.add("cursor-clicking");
+      if (document.body.classList.contains("cursor-grab")) {
+        document.body.classList.add("cursor-grabbing");
+      }
     };
 
     const handleMouseUp = () => {
       document.body.classList.remove("cursor-clicking");
+      document.body.classList.remove("cursor-grabbing");
     };
 
     const handleMouseOver = (e) => {
@@ -90,6 +109,17 @@ export default function CustomCursor() {
       } else if (activeColorElRef.current) {
         activeColorElRef.current = null;
         applyCursorColor(null);
+      }
+
+      const modeTarget = e.target.closest("[data-cursor-mode]");
+      clearCursorModes();
+      if (modeTarget) {
+        activeModeElRef.current = modeTarget;
+        const mode = modeTarget.getAttribute("data-cursor-mode");
+        if (mode === "inspect") document.body.classList.add("cursor-inspect");
+        if (mode === "grab") document.body.classList.add("cursor-grab");
+      } else {
+        activeModeElRef.current = null;
       }
 
       const viewTarget = e.target.closest("[data-cursor-view]");
@@ -139,6 +169,7 @@ export default function CustomCursor() {
       window.removeEventListener("mouseup", handleMouseUp);
       document.removeEventListener("mouseover", handleMouseOver);
       applyCursorColor(null);
+      clearCursorModes();
       document.body.classList.remove("cursor-hover");
       document.body.classList.remove("cursor-view");
       document.body.classList.remove("cursor-clicking");
@@ -154,6 +185,20 @@ export default function CustomCursor() {
         <span ref={labelRef} className="custom-cursor-label">
           VIEW
         </span>
+        <svg
+          className="custom-cursor-inspect-icon"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
       </div>
     </>
   );

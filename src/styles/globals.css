@@ -396,6 +396,47 @@ button {
   background: rgba(0, 0, 0, 0.1);
 }
 
+.custom-cursor-inspect-icon {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--cursor-color, #ffffff);
+  pointer-events: none;
+}
+
+[data-theme="light"] .custom-cursor-inspect-icon {
+  color: var(--cursor-color, #09090b);
+}
+
+.cursor-inspect .custom-cursor-ring {
+  width: 48px;
+  height: 48px;
+  border-color: color-mix(in srgb, var(--cursor-color, #ffffff) 85%, transparent);
+  background: color-mix(in srgb, var(--cursor-color, #ffffff) 8%, transparent);
+}
+
+.cursor-inspect .custom-cursor-inspect-icon {
+  display: block;
+}
+
+.cursor-inspect .custom-cursor-dot {
+  opacity: 0 !important;
+}
+
+.cursor-grab .custom-cursor-ring {
+  width: 46px;
+  height: 46px;
+  border-style: dashed;
+}
+
+.cursor-grabbing .custom-cursor-ring {
+  width: 34px;
+  height: 34px;
+  border-style: solid;
+}
+
 /* Keyframe animations */
 @keyframes spinSlow {
   from { transform: rotate(0deg); }
