@@ -1,22 +1,23 @@
 .footer {
-  padding: 2.5rem 0;
+  padding: 1.5rem 0 2rem;
   border-top: 1px solid var(--border);
-  background: var(--bg-deep);
+  background: transparent;
   position: relative;
-  z-index: 2;
+  z-index: 1;
 }
 
 .footerInner {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  align-items: center;
+  gap: 1rem;
+  align-items: flex-start;
   justify-content: space-between;
 }
 
-@media (min-width: 860px) {
+@media (min-width: 640px) {
   .footerInner {
     flex-direction: row;
+    align-items: center;
   }
 }
 
@@ -30,50 +31,21 @@
 .copyright {
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   color: var(--tx);
 }
 
 .divider {
-  color: var(--tx-dim);
+  color: var(--tx-muted);
 }
 
 .techCredit {
   font-family: var(--font-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.1em;
-  color: var(--tx-dim);
-  text-transform: uppercase;
-}
-
-.centerCol {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--border);
-  padding: 6px 14px;
-  border-radius: var(--radius-pill);
-}
-
-.timeLabel {
-  font-family: var(--font-mono);
   font-size: 0.68rem;
-  letter-spacing: 0.1em;
-  color: var(--tx-dim);
-}
-
-.timeValue {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--accent-cyan);
-}
-
-.rightCol {
-  display: flex;
-  align-items: center;
+  letter-spacing: 0.08em;
+  color: var(--tx-muted);
+  text-transform: uppercase;
 }
 
 .backToTopBtn {
@@ -84,24 +56,30 @@
   font-size: 0.72rem;
   letter-spacing: 0.1em;
   color: var(--tx-muted);
-  border: 1px solid var(--border);
-  padding: 6px 16px;
-  border-radius: var(--radius-pill);
-  transition: all 0.2s ease;
+  background: transparent;
+  border: none;
+  padding: 2px 0;
+  cursor: pointer;
+  transition: color 0.2s ease;
 }
 
 .backToTopBtn:hover {
   color: var(--tx);
-  border-color: var(--border-hover);
-  background: rgba(255, 255, 255, 0.05);
+}
+
+.backToTopBtn:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 4px;
+  border-radius: 2px;
 }
 
 .topArrow {
   font-size: 0.85rem;
   color: var(--accent-cyan);
-  transition: transform 0.2s ease;
+  display: inline-block;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .backToTopBtn:hover .topArrow {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
 }

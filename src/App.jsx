@@ -3,21 +3,21 @@ import { Helmet } from "react-helmet-async";
 import "./styles/globals.css";
 
 import { SmoothScrollProvider } from "./context/SmoothScrollContext";
-import CustomCursor       from "./components/CustomCursor";
-import AwwwardsBadge      from "./components/AwwwardsBadge";
-import Sidebar            from "./components/Sidebar";
-import Hero               from "./components/Hero";
-import Marquee            from "./components/Marquee";
-import About              from "./components/About";
-import Projects           from "./components/Projects";
-import Stack              from "./components/Stack";
-import Experience         from "./components/Experience";
-import Certifications     from "./components/Certifications";
-import Contact            from "./components/Contact";
-import Footer             from "./components/Footer";
-import LoadingScreen      from "./components/LoadingScreen";
-import LiveDemoModal      from "./components/LiveDemoModal";
-import ResumeModal        from "./components/ResumeModal";
+import CustomCursor from "./components/CustomCursor";
+import AwwwardsBadge from "./components/AwwwardsBadge";
+import Sidebar from "./components/Sidebar";
+import Hero from "./components/Hero";
+import Marquee from "./components/Marquee";
+import About from "./components/About";
+import Projects from "./components/Projects";
+import Stack from "./components/Stack";
+import Experience from "./components/Experience";
+import Certifications from "./components/Certifications";
+import Contact from "./components/Contact";
+import Footer from "./components/Footer";
+import LoadingScreen from "./components/LoadingScreen";
+import LiveDemoModal from "./components/LiveDemoModal";
+import ResumeModal from "./components/ResumeModal";
 
 export default function App() {
   const [isLoading, setIsLoading] = useState(true);
