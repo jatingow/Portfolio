@@ -103,14 +103,6 @@
   color: var(--row-accent);
 }
 
-.rowDot {
-  color: var(--tx-dim);
-}
-
-.rowDesc {
-  color: var(--tx-muted);
-}
-
 .viewCredBtn {
   position: relative;
   display: inline-flex;

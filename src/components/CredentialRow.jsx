@@ -10,6 +10,7 @@ export default function CredentialRow({
   registerTriggerRef,
 }) {
   const hasAsset = Boolean(credential.highResAsset || credential.thumbnail);
+  const hasSourceUrl = Boolean(credential.verificationUrl);
 
   return (
     <li
@@ -35,23 +36,20 @@ export default function CredentialRow({
         />
       </div>
 
-      {/* Centre: Title, Issuer Metadata & Persistent View Credential Action */}
+      {/* Centre: Title, Issuer Name & Persistent View Credential Action */}
       <div className={styles.rowMain}>
         <h3 className={styles.rowTitle}>{credential.title}</h3>
 
         <div className={styles.rowMeta}>
           <span className={styles.rowIssuer}>{credential.issuer}</span>
-          <span className={styles.rowDot} aria-hidden="true">
-            ·
-          </span>
-          <span className={styles.rowDesc}>{credential.description}</span>
         </div>
 
-        {hasAsset && (
-          <button
+        {hasSourceUrl ? (
+          <a
             ref={registerTriggerRef}
-            type="button"
-            onClick={() => onViewCredential(credential)}
+            href={credential.verificationUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             data-cursor-color={credential.cursorColor}
             className={styles.viewCredBtn}
           >
@@ -59,13 +57,30 @@ export default function CredentialRow({
             <span className={styles.viewCredArrow} aria-hidden="true">
               ↗
             </span>
-          </button>
+          </a>
+        ) : (
+          hasAsset && (
+            <button
+              ref={registerTriggerRef}
+              type="button"
+              onClick={() => onViewCredential(credential)}
+              data-cursor-color={credential.cursorColor}
+              className={styles.viewCredBtn}
+            >
+              <span className={styles.viewCredLabel}>View credential</span>
+              <span className={styles.viewCredArrow} aria-hidden="true">
+                ↗
+              </span>
+            </button>
+          )
         )}
       </div>
 
       {/* Right: Issuance Date */}
       <div className={styles.rowRight}>
-        <span className={styles.rowDate}>{credential.issueDate}</span>
+        {credential.issueDate && (
+          <span className={styles.rowDate}>{credential.issueDate}</span>
+        )}
       </div>
     </li>
   );

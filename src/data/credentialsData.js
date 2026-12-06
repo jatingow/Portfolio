@@ -5,10 +5,8 @@ const dlCert = certifications.find((c) => c.org === "DeepLearning.AI");
 const oracleCert = certifications.find((c) => c.org === "Oracle");
 
 /**
- * Extended Credential Deck data model.
- * Add real certificate image/PDF paths, verification URLs, and public credential IDs
- * here when available. Missing assets intentionally remain null so the UI displays
- * an honest document placeholder instead of a fabricated certificate.
+ * Extended Credential Directory data model.
+ * Accent gradients are derived from each credential's official logo palette.
  */
 export const credentialsDeck = [
   {
@@ -33,7 +31,8 @@ export const credentialsDeck = [
     verificationUrl: null,
     publicCredentialId: null,
     accentColor: "#00A4EF",
-    gradient: "linear-gradient(90deg, #65CCFF 0%, #0078D4 100%)",
+    gradient:
+      "linear-gradient(90deg, #F25022 0%, #7FBA00 33%, #00A4EF 66%, #FFB900 100%)",
     cursorColor: "#00A4EF",
   },
   {
@@ -46,19 +45,15 @@ export const credentialsDeck = [
     description:
       dlCert?.desc ||
       "Strategic implementation of AI technologies, data pipelines, and machine learning life cycles.",
-    skills: [
-      "AI Strategy",
-      "Data Pipelines",
-      "ML Life Cycles",
-    ],
+    skills: ["AI Strategy", "Data Pipelines", "ML Life Cycles"],
     thumbnail: "/certs/AI For Everyone.pdf",
     highResAsset: "/certs/AI For Everyone.pdf",
     downloadUrl: "/certs/AI For Everyone.pdf",
     verificationUrl: null,
     publicCredentialId: null,
-    accentColor: "#36B5AE",
-    gradient: "linear-gradient(90deg, #70E0D4 0%, #249C97 100%)",
-    cursorColor: "#36B5AE",
+    accentColor: "#F65B66",
+    gradient: "linear-gradient(90deg, #FF858E 0%, #F65B66 55%, #D93845 100%)",
+    cursorColor: "#F65B66",
   },
   {
     id: oracleCert?.id || "03",
@@ -82,7 +77,25 @@ export const credentialsDeck = [
     verificationUrl: null,
     publicCredentialId: null,
     accentColor: "#C74634",
-    gradient: "linear-gradient(90deg, #F07863 0%, #C74634 100%)",
+    gradient: "linear-gradient(90deg, #F07863 0%, #C74634 55%, #9E2A1C 100%)",
     cursorColor: "#C74634",
+  },
+  {
+    id: "04",
+    title: "Introduction to Generative AI for Development",
+    issuer: "Course Certificate",
+    issuerLogo: "/logos/deeplearningai.svg",
+    issueDate: null,
+    expirationDate: null,
+    description: "",
+    skills: [],
+    thumbnail: "/certs/Gen AI for development.pdf",
+    highResAsset: "/certs/Gen AI for development.pdf",
+    downloadUrl: "/certs/Gen AI for development.pdf",
+    verificationUrl: null,
+    publicCredentialId: null,
+    accentColor: "#38BDF8",
+    gradient: "linear-gradient(90deg, #A6FEFF 0%, #38BDF8 60%, #0284C7 100%)",
+    cursorColor: "var(--accent-cyan)",
   },
 ];
