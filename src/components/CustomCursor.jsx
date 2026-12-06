@@ -16,20 +16,24 @@ function resolveCursorColor(rawValue, targetEl) {
 export default function CustomCursor() {
   const dotRef = useRef(null);
   const ringRef = useRef(null);
-  const labelRef = useRef(null);
   const mousePos = useRef({ x: -100, y: -100 });
   const ringPos = useRef({ x: -100, y: -100 });
   const rafId = useRef(null);
   const activeColorElRef = useRef(null);
-  const activeModeElRef = useRef(null);
+  const activeStateElRef = useRef(null);
+  const lastHoveredElRef = useRef(null);
+  const isPointerDownRef = useRef(false);
 
   useEffect(() => {
-    // Only enable on desktop pointer fine (mouse devices)
-    const isFinePointer = window.matchMedia("(pointer: fine)").matches;
-    if (!isFinePointer) return;
+    // Only enable on desktop pointer-fine devices
+    const fineQuery = window.matchMedia("(pointer: fine)");
+    if (!fineQuery.matches) return;
 
-    // Apply custom cursor active flag to body
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let prefersReducedMotion = motionQuery.matches;
+
     document.body.classList.add("custom-cursor-active");
+    document.body.dataset.cursorState = "default";
 
     const applyCursorColor = (color) => {
       if (color) {
@@ -41,12 +45,120 @@ export default function CustomCursor() {
       }
     };
 
-    const clearCursorModes = () => {
-      document.body.classList.remove(
-        "cursor-inspect",
-        "cursor-grab",
-        "cursor-grabbing"
+    const applyCursorSize = (sizeVal) => {
+      if (sizeVal) {
+        const px = /^\d+$/.test(sizeVal.trim()) ? `${sizeVal.trim()}px` : sizeVal.trim();
+        ringRef.current?.style.setProperty("--cursor-size", px);
+      } else {
+        ringRef.current?.style.removeProperty("--cursor-size");
+      }
+    };
+
+    const setCursorState = (state) => {
+      document.body.dataset.cursorState = state || "default";
+    };
+
+    const evaluateElement = (rawTarget) => {
+      if (!rawTarget || !(rawTarget instanceof Element)) {
+        activeColorElRef.current = null;
+        activeStateElRef.current = null;
+        applyCursorColor(null);
+        applyCursorSize(null);
+        setCursorState("default");
+        return;
+      }
+
+      lastHoveredElRef.current = rawTarget;
+
+      // 1. Contextual colour (independent of state)
+      const colorTarget = rawTarget.closest("[data-cursor-color]");
+      if (colorTarget) {
+        activeColorElRef.current = colorTarget;
+        const resolved = resolveCursorColor(
+          colorTarget.getAttribute("data-cursor-color"),
+          colorTarget
+        );
+        applyCursorColor(resolved);
+      } else {
+        activeColorElRef.current = null;
+        applyCursorColor(null);
+      }
+
+      // 2. Optional custom ring size
+      const sizeTarget = rawTarget.closest("[data-cursor-size]");
+      applyCursorSize(sizeTarget?.getAttribute("data-cursor-size") || null);
+
+      // 3. Native text selection / input fallback
+      const nativeTarget = rawTarget.closest(
+        "[data-cursor-state='native'], input, textarea, select, [contenteditable='true'], pre, code"
       );
+      if (nativeTarget) {
+        activeStateElRef.current = nativeTarget;
+        setCursorState("native");
+        return;
+      }
+
+      // 4. Legacy showcase VIEW badge
+      const viewTarget = rawTarget.closest("[data-cursor-view]");
+      if (viewTarget) {
+        activeStateElRef.current = viewTarget;
+        setCursorState("view");
+        return;
+      }
+
+      // 5. Declarative data-cursor-state (or legacy data-cursor-mode)
+      const stateTarget = rawTarget.closest(
+        "[data-cursor-state], [data-cursor-mode]"
+      );
+      if (stateTarget) {
+        activeStateElRef.current = stateTarget;
+        const explicit =
+          stateTarget.getAttribute("data-cursor-state") ||
+          stateTarget.getAttribute("data-cursor-mode");
+        const normalized = explicit === "grab" ? "drag" : explicit;
+
+        if (normalized === "drag" && isPointerDownRef.current) {
+          setCursorState("grabbing");
+        } else {
+          setCursorState(normalized || "link");
+        }
+
+        // Apply success green automatically for copied state when no explicit override
+        if (normalized === "copied" && !colorTarget) {
+          applyCursorColor("#10B981");
+        }
+        return;
+      }
+
+      // 6. Automatic interactive element & external-link detection
+      const interactive = rawTarget.closest(
+        "a, button, [role='button'], [role='tab'], [data-hover='true']"
+      );
+      if (interactive) {
+        activeStateElRef.current = interactive;
+        const isExternal =
+          interactive.tagName === "A" &&
+          (interactive.getAttribute("target") === "_blank" ||
+            (interactive.getAttribute("href") || "").startsWith("mailto:"));
+        setCursorState(isExternal ? "external" : "link");
+        return;
+      }
+
+      activeStateElRef.current = null;
+      setCursorState("default");
+    };
+
+    const hideCursor = () => {
+      if (dotRef.current) dotRef.current.style.opacity = "0";
+      if (ringRef.current) ringRef.current.style.opacity = "0";
+      isPointerDownRef.current = false;
+      document.body.dataset.cursorPressed = "false";
+      activeColorElRef.current = null;
+      activeStateElRef.current = null;
+      lastHoveredElRef.current = null;
+      applyCursorColor(null);
+      applyCursorSize(null);
+      setCursorState("default");
     };
 
     const handleMouseMove = (e) => {
@@ -58,93 +170,69 @@ export default function CustomCursor() {
       }
       if (ringRef.current) {
         ringRef.current.style.opacity = "1";
+        if (prefersReducedMotion) {
+          ringPos.current = { x: e.clientX, y: e.clientY };
+          ringRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`;
+        }
       }
 
-      // Guard against unmounted/removed elements leaving a stale contextual colour or mode
-      if (activeColorElRef.current && !activeColorElRef.current.isConnected) {
-        activeColorElRef.current = null;
-        applyCursorColor(null);
+      // Guard against removed/unmounted elements leaving stale state
+      if (
+        (activeColorElRef.current && !activeColorElRef.current.isConnected) ||
+        (activeStateElRef.current && !activeStateElRef.current.isConnected)
+      ) {
+        evaluateElement(e.target);
       }
-      if (activeModeElRef.current && !activeModeElRef.current.isConnected) {
-        activeModeElRef.current = null;
-        clearCursorModes();
-      }
-    };
-
-    const handleMouseEnter = () => {
-      if (dotRef.current) dotRef.current.style.opacity = "1";
-      if (ringRef.current) ringRef.current.style.opacity = "1";
-    };
-
-    const handleMouseLeave = () => {
-      if (dotRef.current) dotRef.current.style.opacity = "0";
-      if (ringRef.current) ringRef.current.style.opacity = "0";
-      activeColorElRef.current = null;
-      activeModeElRef.current = null;
-      applyCursorColor(null);
-      clearCursorModes();
-    };
-
-    const handleMouseDown = () => {
-      document.body.classList.add("cursor-clicking");
-      if (document.body.classList.contains("cursor-grab")) {
-        document.body.classList.add("cursor-grabbing");
-      }
-    };
-
-    const handleMouseUp = () => {
-      document.body.classList.remove("cursor-clicking");
-      document.body.classList.remove("cursor-grabbing");
     };
 
     const handleMouseOver = (e) => {
-      const colorTarget = e.target.closest("[data-cursor-color]");
-      if (colorTarget) {
-        activeColorElRef.current = colorTarget;
-        const resolved = resolveCursorColor(
-          colorTarget.getAttribute("data-cursor-color"),
-          colorTarget
-        );
-        applyCursorColor(resolved);
-      } else if (activeColorElRef.current) {
-        activeColorElRef.current = null;
-        applyCursorColor(null);
-      }
+      evaluateElement(e.target);
+    };
 
-      const modeTarget = e.target.closest("[data-cursor-mode]");
-      clearCursorModes();
-      if (modeTarget) {
-        activeModeElRef.current = modeTarget;
-        const mode = modeTarget.getAttribute("data-cursor-mode");
-        if (mode === "inspect") document.body.classList.add("cursor-inspect");
-        if (mode === "grab") document.body.classList.add("cursor-grab");
-      } else {
-        activeModeElRef.current = null;
-      }
-
-      const viewTarget = e.target.closest("[data-cursor-view]");
-      if (viewTarget) {
-        document.body.classList.add("cursor-view");
-        document.body.classList.remove("cursor-hover");
-        return;
-      } else {
-        document.body.classList.remove("cursor-view");
-      }
-
-      const target = e.target.closest(
-        "a, button, [role='button'], [role='tab'], input, textarea, select, [data-hover='true']"
-      );
-      if (target) {
-        document.body.classList.add("cursor-hover");
-      } else {
-        document.body.classList.remove("cursor-hover");
+    const handlePointerDown = () => {
+      isPointerDownRef.current = true;
+      document.body.dataset.cursorPressed = "true";
+      if (document.body.dataset.cursorState === "drag") {
+        setCursorState("grabbing");
       }
     };
 
-    // Smooth spring/lerp trailing loop for outer ring
+    const handlePointerUp = () => {
+      isPointerDownRef.current = false;
+      document.body.dataset.cursorPressed = "false";
+      requestAnimationFrame(() => {
+        if (lastHoveredElRef.current?.isConnected) {
+          evaluateElement(lastHoveredElRef.current);
+        }
+      });
+    };
+
+    const handleScroll = () => {
+      const { x, y } = mousePos.current;
+      if (x < 0 || y < 0) return;
+      const el = document.elementFromPoint(x, y);
+      if (el) evaluateElement(el);
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) hideCursor();
+    };
+
+    const handleMotionChange = (e) => {
+      prefersReducedMotion = e.matches;
+      if (!prefersReducedMotion && !rafId.current) {
+        rafId.current = requestAnimationFrame(render);
+      }
+    };
+
     const render = () => {
-      ringPos.current.x += (mousePos.current.x - ringPos.current.x) * 0.18;
-      ringPos.current.y += (mousePos.current.y - ringPos.current.y) * 0.18;
+      if (prefersReducedMotion) {
+        rafId.current = null;
+        return;
+      }
+
+      ringPos.current.x += (mousePos.current.x - ringPos.current.x) * 0.24;
+      ringPos.current.y += (mousePos.current.y - ringPos.current.y) * 0.24;
 
       if (ringRef.current) {
         ringRef.current.style.transform = `translate3d(${ringPos.current.x}px, ${ringPos.current.y}px, 0) translate(-50%, -50%)`;
@@ -154,25 +242,37 @@ export default function CustomCursor() {
     };
 
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    window.addEventListener("mouseenter", handleMouseEnter);
-    window.addEventListener("mouseleave", handleMouseLeave);
-    window.addEventListener("mousedown", handleMouseDown);
-    window.addEventListener("mouseup", handleMouseUp);
+    window.addEventListener("mouseenter", () => {
+      if (dotRef.current) dotRef.current.style.opacity = "1";
+      if (ringRef.current) ringRef.current.style.opacity = "1";
+    });
+    window.addEventListener("mouseleave", hideCursor);
+    window.addEventListener("blur", hideCursor);
+    window.addEventListener("pointerdown", handlePointerDown, { passive: true });
+    window.addEventListener("pointerup", handlePointerUp, { passive: true });
+    window.addEventListener("scroll", handleScroll, { passive: true });
     document.addEventListener("mouseover", handleMouseOver, { passive: true });
-    rafId.current = requestAnimationFrame(render);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    motionQuery.addEventListener("change", handleMotionChange);
+
+    if (!prefersReducedMotion) {
+      rafId.current = requestAnimationFrame(render);
+    }
 
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseenter", handleMouseEnter);
-      window.removeEventListener("mouseleave", handleMouseLeave);
-      window.removeEventListener("mousedown", handleMouseDown);
-      window.removeEventListener("mouseup", handleMouseUp);
+      window.removeEventListener("mouseleave", hideCursor);
+      window.removeEventListener("blur", hideCursor);
+      window.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("scroll", handleScroll);
       document.removeEventListener("mouseover", handleMouseOver);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      motionQuery.removeEventListener("change", handleMotionChange);
       applyCursorColor(null);
-      clearCursorModes();
-      document.body.classList.remove("cursor-hover");
-      document.body.classList.remove("cursor-view");
-      document.body.classList.remove("cursor-clicking");
+      applyCursorSize(null);
+      delete document.body.dataset.cursorState;
+      delete document.body.dataset.cursorPressed;
       document.body.classList.remove("custom-cursor-active");
       if (rafId.current) cancelAnimationFrame(rafId.current);
     };
@@ -182,13 +282,30 @@ export default function CustomCursor() {
     <>
       <div ref={dotRef} className="custom-cursor-dot" aria-hidden="true" />
       <div ref={ringRef} className="custom-cursor-ring" aria-hidden="true">
-        <span ref={labelRef} className="custom-cursor-label">
-          VIEW
-        </span>
+        <div className="custom-cursor-ring-visual" />
+        <span className="custom-cursor-label">VIEW</span>
+
+        {/* External Link Arrow (↗) */}
         <svg
-          className="custom-cursor-inspect-icon"
-          width="16"
-          height="16"
+          className="cursor-icon cursor-icon-external"
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <line x1="7" y1="17" x2="17" y2="7" />
+          <polyline points="7 7 17 7 17 17" />
+        </svg>
+
+        {/* Inspect Magnifying Glass */}
+        <svg
+          className="cursor-icon cursor-icon-inspect"
+          width="15"
+          height="15"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -198,6 +315,70 @@ export default function CustomCursor() {
         >
           <circle cx="11" cy="11" r="7" />
           <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+
+        {/* Drag Bidirectional Horizontal Arrow */}
+        <svg
+          className="cursor-icon cursor-icon-drag"
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <polyline points="7 8 3 12 7 16" />
+          <polyline points="17 8 21 12 17 16" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+        </svg>
+
+        {/* Copy Icon */}
+        <svg
+          className="cursor-icon cursor-icon-copy"
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+        </svg>
+
+        {/* Copied Checkmark */}
+        <svg
+          className="cursor-icon cursor-icon-copied"
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+
+        {/* Back to Top Arrow (↑) */}
+        <svg
+          className="cursor-icon cursor-icon-up"
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <line x1="12" y1="19" x2="12" y2="5" />
+          <polyline points="5 12 12 5 19 12" />
         </svg>
       </div>
     </>

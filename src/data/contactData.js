@@ -38,7 +38,7 @@ export const contactConfig = {
     id: "linkedin",
     title: "LinkedIn",
     handle: linkedinEntry?.handle?.replace("linkedin.com/", "") || "in/jatin",
-    href: linkedinEntry?.href || "https://linkedin.com/",
+    href: linkedinEntry?.href || "https:www.linkedin.com/in/jatin-kumar-02388b349",
     logo: "/logos/LI-Logo.png",
     cursorColor: "#0A66C2",
     accentColor: "#0A66C2",

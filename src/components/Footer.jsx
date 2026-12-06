@@ -43,6 +43,7 @@ export default function Footer() {
             onClick={handleBackToTop}
             className={styles.backToTopBtn}
             data-cursor-color="var(--accent-cyan)"
+            data-cursor-state="up"
             aria-label="Back to top of page"
           >
             <span>BACK TO TOP</span>

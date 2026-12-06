@@ -51,6 +51,7 @@ export default function CredentialRow({
             target="_blank"
             rel="noopener noreferrer"
             data-cursor-color={credential.cursorColor}
+            data-cursor-state="external"
             className={styles.viewCredBtn}
           >
             <span className={styles.viewCredLabel}>View credential</span>
@@ -65,6 +66,7 @@ export default function CredentialRow({
               type="button"
               onClick={() => onViewCredential(credential)}
               data-cursor-color={credential.cursorColor}
+              data-cursor-state="inspect"
               className={styles.viewCredBtn}
             >
               <span className={styles.viewCredLabel}>View credential</span>
