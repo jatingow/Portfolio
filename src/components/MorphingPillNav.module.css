@@ -1,0 +1,53 @@
+.fixedStage {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  padding: 26px 28px calc(26px + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+}
+
+.dockBottom {
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.dockRight {
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.snakeWrapper {
+  display: inline-flex;
+  max-width: 100%;
+  will-change: transform;
+}
+
+.isHidden .snakeWrapper {
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.isVisible .snakeWrapper {
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.entranceShell {
+  display: inline-flex;
+  max-width: 100%;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+@media (max-width: 767px) {
+  .fixedStage {
+    padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .snakeWrapper,
+  .entranceShell {
+    width: 100%;
+    justify-content: center;
+  }
+}

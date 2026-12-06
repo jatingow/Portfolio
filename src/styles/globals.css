@@ -510,11 +510,6 @@ body[data-cursor-pressed="true"] .custom-cursor-ring-visual {
   50% { opacity: 1; transform: scale(1.05); }
 }
 
-@keyframes marqueeSlide {
-  from { transform: translateX(0%); }
-  to { transform: translateX(-50%); }
-}
-
 /* Smooth reveal helper classes */
 .glass-panel {
   background: var(--bg-card);

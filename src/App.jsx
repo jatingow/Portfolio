@@ -5,9 +5,7 @@ import "./styles/globals.css";
 import { SmoothScrollProvider } from "./context/SmoothScrollContext";
 import CustomCursor from "./components/CustomCursor";
 import AwwwardsBadge from "./components/AwwwardsBadge";
-import Sidebar from "./components/Sidebar";
 import Hero from "./components/Hero";
-import Marquee from "./components/Marquee";
 import About from "./components/About";
 import Projects from "./components/Projects";
 import Stack from "./components/Stack";
@@ -16,6 +14,7 @@ import Certifications from "./components/Certifications";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
 import LoadingScreen from "./components/LoadingScreen";
+import MorphingPillNav from "./components/MorphingPillNav";
 import LiveDemoModal from "./components/LiveDemoModal";
 import ResumeModal from "./components/ResumeModal";
 
@@ -23,7 +22,6 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(true);
   const [isFocusing, setIsFocusing] = useState(false);
   const [theme, setTheme] = useState("dark");
-  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // Modal States
   const [liveDemoProject, setLiveDemoProject] = useState(null);
@@ -64,22 +62,15 @@ export default function App() {
       {/* Awwwards fixed vertical honors badge on right edge */}
       <AwwwardsBadge />
 
-      {/* Fixed Right-Side Overlay Sidebar Navigation */}
-      <Sidebar
-        theme={theme}
-        toggleTheme={toggleTheme}
-        isOpen={sidebarOpen}
-        setIsOpen={setSidebarOpen}
-      />
+      {/* Scroll-Responsive Morphing Pill Navigation */}
+      <MorphingPillNav theme={theme} />
 
       <main className={isFocusing ? "hero-focus-in" : "hero-defocused"}>
         {/* Full-Screen continuous Hero canvas with integrated brand and controls */}
         <Hero
           theme={theme}
           toggleTheme={toggleTheme}
-          onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
         />
-        <Marquee />
         <About />
         <Projects onOpenLiveDemo={(project) => setLiveDemoProject(project)} />
         <Stack />

@@ -163,12 +163,6 @@ export const certifications = [
   },
 ];
 
-export const marqueeItems = [
-  "REACT.JS", "NEXT.JS", "TYPESCRIPT", "JAVASCRIPT", "PYTHON",
-  "C++", "POSTGRESQL", "MONGODB", "SYSTEM DESIGN", "REST APIS",
-  "LINUX", "GIT & GITHUB", "CORE WEB VITALS", "TAILWIND / CSS",
-];
-
 export const contactLinks = [
   { icon: "✉", label: "Email", handle: "jatinofficial1305@gmail.com", href: "mailto:jatinofficial1305@gmail.com" },
   { icon: "⌨", label: "GitHub", handle: "github.com/jatingow", href: "https://github.com/jatingow" },

@@ -7,7 +7,7 @@ import styles from "./Hero.module.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function Hero({ theme, toggleTheme, onToggleSidebar }) {
+export default function Hero({ theme, toggleTheme }) {
   const { scrollTo } = useSmoothScroll();
   const heroRef = useRef(null);
   const titleWrapperRef = useRef(null);
