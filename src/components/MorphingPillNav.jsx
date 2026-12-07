@@ -18,16 +18,10 @@ const NAV_ITEMS = [
   { label: "Contact", href: "#contact" },
 ];
 
-const SWITCH_THRESHOLD = 0.48;
-
 function checkVerticalClearance() {
   if (typeof window === "undefined") return false;
   const finePointer = window.matchMedia("(pointer: fine)").matches;
   return finePointer && window.innerWidth >= 1120 && window.innerHeight >= 540;
-}
-
-function easeInOutSine(t) {
-  return -(Math.cos(Math.PI * t) - 1) / 2;
 }
 
 export default function MorphingPillNav({ theme = "dark" }) {
@@ -42,7 +36,6 @@ export default function MorphingPillNav({ theme = "dark" }) {
   const isVisibleRef = useRef(false);
   const orientationRef = useRef("horizontal");
   const canDockRef = useRef(canDockVertical);
-  const snakeRef = useRef(null);
   const entranceRef = useRef(null);
   const entranceTweenRef = useRef(null);
 
@@ -56,9 +49,10 @@ export default function MorphingPillNav({ theme = "dark" }) {
       const allowed = checkVerticalClearance();
       setCanDockVertical(allowed);
       if (!allowed && orientationRef.current === "vertical") {
+        orientationRef.current = "horizontal";
         setOrientation("horizontal");
-        if (snakeRef.current) {
-          gsap.set(snakeRef.current, { x: 0, y: 0, rotate: 0 });
+        if (entranceRef.current) {
+          gsap.set(entranceRef.current, { clearProps: "transform", opacity: 1 });
         }
       }
     };
@@ -82,6 +76,7 @@ export default function MorphingPillNav({ theme = "dark" }) {
     tl.fromTo(
       el,
       {
+        x: 0,
         y: 120,
         rotate: -8,
         scaleX: 0.9,
@@ -129,68 +124,82 @@ export default function MorphingPillNav({ theme = "dark" }) {
     });
   }, [prefersReducedMotion]);
 
-  // GSAP ScrollTrigger: Lifecycle, Continuous Scroll-Driven Snake Travel & Active-Section Tracking
-  useEffect(() => {
-    const aboutEl = document.getElementById("about");
-    if (!aboutEl) return undefined;
+  // Sink into bottom & disappear -> appear on right (and reverse on scroll up)
+  const transitionToOrientation = useCallback(
+    (nextOrientation) => {
+      if (orientationRef.current === nextOrientation) return;
+      const el = entranceRef.current;
 
-    const snakeEl = snakeRef.current;
-    const setX = snakeEl
-      ? gsap.quickTo(snakeEl, "x", {
-          duration: prefersReducedMotion ? 0 : 0.22,
-          ease: "power2.out",
-        })
-      : null;
-    const setY = snakeEl
-      ? gsap.quickTo(snakeEl, "y", {
-          duration: prefersReducedMotion ? 0 : 0.22,
-          ease: "power2.out",
-        })
-      : null;
-    const setRot = snakeEl
-      ? gsap.quickTo(snakeEl, "rotate", {
-          duration: prefersReducedMotion ? 0 : 0.22,
-          ease: "power2.out",
-        })
-      : null;
-
-    const applyTravelAtProgress = (p) => {
-      if (!snakeEl || !canDockRef.current || prefersReducedMotion) {
-        if (snakeEl) gsap.set(snakeEl, { x: 0, y: 0, rotate: 0 });
+      if (!el || prefersReducedMotion) {
+        orientationRef.current = nextOrientation;
+        setOrientation(nextOrientation);
+        if (el) gsap.set(el, { clearProps: "transform", opacity: 1 });
         return;
       }
 
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const maxX = Math.max(0, vw * 0.5 - 92);
-      const maxY = Math.max(0, vh * 0.5 - 54);
+      entranceTweenRef.current?.kill();
 
-      const nextOrientation = p >= SWITCH_THRESHOLD ? "vertical" : "horizontal";
-      if (orientationRef.current !== nextOrientation) {
-        orientationRef.current = nextOrientation;
-        setOrientation(nextOrientation);
-      }
-
-      if (nextOrientation === "horizontal") {
-        const t = easeInOutSine(Math.min(1, Math.max(0, p / SWITCH_THRESHOLD)));
-        const x = maxX * t;
-        const y = -18 * Math.sin(t * Math.PI * 0.5);
-        const rot = -2.8 * Math.sin(t * Math.PI);
-        setX?.(x);
-        setY?.(y);
-        setRot?.(rot);
-      } else {
-        const t = easeInOutSine(
-          Math.min(1, Math.max(0, (p - SWITCH_THRESHOLD) / (1 - SWITCH_THRESHOLD)))
+      if (nextOrientation === "vertical") {
+        const tl = gsap.timeline();
+        tl.to(el, {
+          y: 110,
+          opacity: 0,
+          scale: 0.96,
+          duration: 0.28,
+          ease: "power2.in",
+          onComplete: () => {
+            orientationRef.current = "vertical";
+            setOrientation("vertical");
+          },
+        }).fromTo(
+          el,
+          { x: 90, y: 0, rotate: 0, scale: 0.95, opacity: 0 },
+          {
+            x: 0,
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.42,
+            ease: "back.out(1.35)",
+            clearProps: "transform",
+          }
         );
-        const x = -12 * Math.sin((1 - t) * Math.PI);
-        const y = (maxY - 18) * (1 - t);
-        const rot = 2.8 * Math.sin((1 - t) * Math.PI);
-        setX?.(x);
-        setY?.(y);
-        setRot?.(rot);
+        entranceTweenRef.current = tl;
+      } else {
+        const tl = gsap.timeline();
+        tl.to(el, {
+          x: 90,
+          opacity: 0,
+          scale: 0.96,
+          duration: 0.25,
+          ease: "power2.in",
+          onComplete: () => {
+            orientationRef.current = "horizontal";
+            setOrientation("horizontal");
+          },
+        }).fromTo(
+          el,
+          { x: 0, y: 100, rotate: 0, scale: 0.95, opacity: 0 },
+          {
+            x: 0,
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.4,
+            ease: "back.out(1.4)",
+            clearProps: "transform",
+          }
+        );
+        entranceTweenRef.current = tl;
       }
-    };
+    },
+    [prefersReducedMotion]
+  );
+
+  // GSAP ScrollTrigger: Lifecycle & Active-Section Tracking
+  useEffect(() => {
+    const aboutEl = document.getElementById("about");
+    if (!aboutEl) return undefined;
 
     const ctx = gsap.context(() => {
       // 1. Reveal / Hide PillNav when About Me enters or leaves back to Hero
@@ -214,14 +223,20 @@ export default function MorphingPillNav({ theme = "dark" }) {
         },
       });
 
-      // 2. Continuous scroll-driven snake crawl from bottom-center -> bottom-right -> center-right
-      const travelTrigger = ScrollTrigger.create({
+      // 2. Sink into bottom and re-appear vertically on right at ~30% into About Me
+      const dockTrigger = ScrollTrigger.create({
         trigger: aboutEl,
-        start: "top 18%",
-        end: "70% top",
-        scrub: true,
-        onUpdate: (self) => {
-          applyTravelAtProgress(self.progress);
+        start: "30% top",
+        end: "max",
+        onEnter: () => {
+          if (canDockRef.current) {
+            transitionToOrientation("vertical");
+          }
+        },
+        onLeaveBack: () => {
+          if (revealTrigger.isActive) {
+            transitionToOrientation("horizontal");
+          }
         },
       });
 
@@ -242,13 +257,22 @@ export default function MorphingPillNav({ theme = "dark" }) {
       ScrollTrigger.refresh();
 
       // Sync initial deep-scroll / page refresh state immediately
-      if (revealTrigger.isActive) {
+      if (dockTrigger.isActive && canDockRef.current) {
         isVisibleRef.current = true;
+        orientationRef.current = "vertical";
         setIsVisible(true);
+        setOrientation("vertical");
         if (entranceRef.current) {
-          gsap.set(entranceRef.current, { opacity: 1, y: 0, rotate: 0 });
+          gsap.set(entranceRef.current, { clearProps: "transform", opacity: 1 });
         }
-        applyTravelAtProgress(travelTrigger.progress);
+      } else if (revealTrigger.isActive) {
+        isVisibleRef.current = true;
+        orientationRef.current = "horizontal";
+        setIsVisible(true);
+        setOrientation("horizontal");
+        if (entranceRef.current) {
+          gsap.set(entranceRef.current, { clearProps: "transform", opacity: 1 });
+        }
       } else {
         isVisibleRef.current = false;
         setIsVisible(false);
@@ -262,7 +286,7 @@ export default function MorphingPillNav({ theme = "dark" }) {
       entranceTweenRef.current?.kill();
       ctx.revert();
     };
-  }, [playPlayfulEntrance, playHideExit, prefersReducedMotion]);
+  }, [playPlayfulEntrance, playHideExit, transitionToOrientation]);
 
   const handleItemClick = useCallback(
     (item, _, event) => {
@@ -282,29 +306,27 @@ export default function MorphingPillNav({ theme = "dark" }) {
         orientation === "vertical" ? styles.dockRight : styles.dockBottom
       } ${isHidden ? styles.isHidden : styles.isVisible}`}
     >
-      <div ref={snakeRef} className={styles.snakeWrapper}>
-        <div ref={entranceRef} className={styles.entranceShell}>
-          <PillNav
-            items={NAV_ITEMS}
-            activeHref={activeHref}
-            onItemClick={handleItemClick}
-            theme={theme}
-            orientation={orientation}
-            panelDirection="up"
-            layout="joined"
-            itemStyle="plain"
-            hoverEffect="glide"
-            indicator="pill"
-            surface="solid"
-            size="md"
-            bounce={0.4}
-            stretch={0.6}
-            intro={false}
-            collapse="auto"
-            isHidden={isHidden}
-            ariaLabel="Section navigation"
-          />
-        </div>
+      <div ref={entranceRef} className={styles.entranceShell}>
+        <PillNav
+          items={NAV_ITEMS}
+          activeHref={activeHref}
+          onItemClick={handleItemClick}
+          theme={theme}
+          orientation={orientation}
+          panelDirection="up"
+          layout="joined"
+          itemStyle="plain"
+          hoverEffect="glide"
+          indicator="pill"
+          surface="solid"
+          size="md"
+          bounce={0.4}
+          stretch={0.6}
+          intro={false}
+          collapse="auto"
+          isHidden={isHidden}
+          ariaLabel="Section navigation"
+        />
       </div>
     </div>
   );

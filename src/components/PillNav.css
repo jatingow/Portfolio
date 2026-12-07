@@ -27,17 +27,20 @@
   flex-direction: column;
   align-items: stretch;
   width: max-content;
+  height: auto;
 }
 
 .pill-nav[data-orientation='vertical'][data-layout='joined'] {
   border-radius: 22px;
+  height: auto;
 }
 
 .pill-nav[data-orientation='vertical'] .pill-nav__logo {
   align-self: center;
 }
 
-.pill-nav[data-orientation='vertical'] .pill-nav__bar {
+.pill-nav[data-orientation='vertical'] .pill-nav__bar,
+.pill-nav[data-orientation='vertical'][data-layout='joined'] .pill-nav__bar {
   height: auto;
   width: 100%;
   border-radius: 18px;
