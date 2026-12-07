@@ -3,50 +3,125 @@
   inset: 0;
   z-index: 95;
   display: flex;
-  padding: 26px 28px calc(26px + env(safe-area-inset-bottom, 0px));
   pointer-events: none;
 }
 
 .dockBottom {
   justify-content: center;
   align-items: flex-end;
+  padding: 28px 28px calc(28px + env(safe-area-inset-bottom, 0px));
 }
 
 .dockRight {
   justify-content: flex-end;
   align-items: center;
+  padding: 0;
 }
 
-.snakeWrapper {
-  display: inline-flex;
-  max-width: 100%;
-  will-change: transform;
-}
-
-.isHidden .snakeWrapper {
+.isHidden .stageShell {
   pointer-events: none;
   visibility: hidden;
 }
 
-.isVisible .snakeWrapper {
+.isVisible .stageShell {
   pointer-events: auto;
   visibility: visible;
 }
 
-.entranceShell {
+/* Exclusively owned by GSAP horizontal entrance/exit & vertical stage visibility */
+.stageShell {
   display: inline-flex;
+  align-items: center;
   max-width: 100%;
   transform-origin: center center;
   will-change: transform, opacity;
 }
 
+/* Shared interaction region for MENU handle + revealed vertical PillNav */
+.drawerRegion {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+}
+
+.drawerRegionVertical {
+  padding: 16px 24px 16px 16px;
+}
+
+/* Owns vertical centering only; GSAP never animates this element */
+.handleAnchor {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Exclusively owned by GSAP x / opacity */
+.rightHandle {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 28px;
+  padding: 14px 4px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  will-change: transform, opacity;
+  transition: border-color 0.2s ease;
+}
+
+.rightHandle:hover,
+.rightHandle:focus-visible {
+  border-color: var(--border-cyan);
+}
+
+.rightHandle:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+.handleBar {
+  width: 2px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--accent-cyan);
+}
+
+.handleLabel {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  color: var(--tx-muted);
+}
+
+/* Exclusively owned by GSAP drawer slide x / opacity */
+.drawerNavShell {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  will-change: transform, opacity;
+}
+
 @media (max-width: 767px) {
-  .fixedStage {
+  .dockBottom {
     padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px));
   }
 
-  .snakeWrapper,
-  .entranceShell {
+  .stageShell,
+  .drawerRegion,
+  .drawerNavShell {
     width: 100%;
     justify-content: center;
   }

@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useReducedMotion } from "framer-motion";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -28,63 +34,215 @@ export default function MorphingPillNav({ theme = "dark" }) {
   const prefersReducedMotion = useReducedMotion();
   const { scrollTo } = useSmoothScroll();
 
-  const [isVisible, setIsVisible] = useState(false);
+  // Logical states: "hidden" | "horizontal" | "transitioning" | "docked-collapsed" | "docked-expanded"
+  const [navState, setNavState] = useState("hidden");
   const [orientation, setOrientation] = useState("horizontal"); // "horizontal" | "vertical"
   const [activeHref, setActiveHref] = useState("#hero");
   const [canDockVertical, setCanDockVertical] = useState(checkVerticalClearance);
 
-  const isVisibleRef = useRef(false);
+  const navStateRef = useRef("hidden");
   const orientationRef = useRef("horizontal");
   const canDockRef = useRef(canDockVertical);
-  const entranceRef = useRef(null);
-  const entranceTweenRef = useRef(null);
 
-  isVisibleRef.current = isVisible;
+  const stageRef = useRef(null);
+  const drawerRegionRef = useRef(null);
+  const handleRef = useRef(null);
+  const drawerNavRef = useRef(null);
+
+  const stageTweenRef = useRef(null);
+  const drawerTlRef = useRef(null);
+  const closeTimerRef = useRef(null);
+  const transitionTokenRef = useRef(0);
+  const pendingPhaseRef = useRef(null);
+
+  navStateRef.current = navState;
   orientationRef.current = orientation;
   canDockRef.current = canDockVertical;
 
-  // Evaluate right-side & height clearance on resize
-  useEffect(() => {
-    const handleResize = () => {
-      const allowed = checkVerticalClearance();
-      setCanDockVertical(allowed);
-      if (!allowed && orientationRef.current === "vertical") {
-        orientationRef.current = "horizontal";
-        setOrientation("horizontal");
-        if (entranceRef.current) {
-          gsap.set(entranceRef.current, { clearProps: "transform", opacity: 1 });
-        }
-      }
-    };
-
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+  const clearCloseTimer = useCallback(() => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
   }, []);
 
-  const playPlayfulEntrance = useCallback(() => {
-    const el = entranceRef.current;
-    if (!el) return;
+  // Build or rebuild the reversible GSAP timeline for the vertical hover drawer
+  const setupVerticalDrawerTimeline = useCallback(() => {
+    const handleEl = handleRef.current;
+    const navEl = drawerNavRef.current;
+    if (!handleEl || !navEl) return;
 
-    entranceTweenRef.current?.kill();
+    drawerTlRef.current?.kill();
 
-    if (prefersReducedMotion) {
-      gsap.set(el, { clearProps: "all", opacity: 1 });
+    const offscreenX = () => Math.max(navEl.offsetWidth + 44, 240);
+
+    // Default docked state is always collapsed: nav offscreen & hidden, only handle visible
+    gsap.set(navEl, {
+      x: offscreenX(),
+      opacity: 0,
+      visibility: "hidden",
+      pointerEvents: "none",
+    });
+
+    const tl = gsap.timeline({
+      paused: true,
+      onReverseComplete: () => {
+        gsap.set(navEl, { visibility: "hidden", pointerEvents: "none" });
+        if (
+          orientationRef.current === "vertical" &&
+          navStateRef.current !== "transitioning" &&
+          navStateRef.current !== "hidden"
+        ) {
+          navStateRef.current = "docked-collapsed";
+          setNavState("docked-collapsed");
+        }
+      },
+    });
+
+    tl.to(
+      handleEl,
+      {
+        x: 48,
+        opacity: 0,
+        pointerEvents: "none",
+        duration: 0.22,
+        ease: "power2.in",
+      },
+      0
+    ).to(
+      navEl,
+      {
+        x: 0,
+        opacity: 1,
+        duration: 0.4,
+        ease: "power3.out",
+      },
+      0.04
+    );
+
+    drawerTlRef.current = tl;
+  }, []);
+
+  // Open vertical drawer on hover / click / focus
+  const openDrawer = useCallback(() => {
+    if (orientationRef.current !== "vertical") return;
+    if (
+      navStateRef.current !== "docked-collapsed" &&
+      navStateRef.current !== "docked-expanded"
+    ) {
       return;
     }
 
-    const tl = gsap.timeline();
+    clearCloseTimer();
+    navStateRef.current = "docked-expanded";
+    setNavState("docked-expanded");
+
+    const navEl = drawerNavRef.current;
+    const handleEl = handleRef.current;
+    if (navEl) {
+      gsap.set(navEl, { visibility: "visible", pointerEvents: "auto" });
+    }
+
+    if (prefersReducedMotion) {
+      if (handleEl) gsap.set(handleEl, { x: 48, opacity: 0, pointerEvents: "none" });
+      if (navEl) gsap.set(navEl, { x: 0, opacity: 1 });
+      return;
+    }
+
+    drawerTlRef.current?.play();
+  }, [clearCloseTimer, prefersReducedMotion]);
+
+  // Close vertical drawer immediately (e.g. Escape or MENU toggle)
+  const closeDrawerNow = useCallback(() => {
+    clearCloseTimer();
+    if (orientationRef.current !== "vertical") return;
+    if (navStateRef.current !== "docked-expanded") return;
+
+    const navEl = drawerNavRef.current;
+    const handleEl = handleRef.current;
+
+    if (prefersReducedMotion) {
+      if (navEl) {
+        gsap.set(navEl, {
+          x: Math.max(navEl.offsetWidth + 44, 240),
+          opacity: 0,
+          visibility: "hidden",
+          pointerEvents: "none",
+        });
+      }
+      if (handleEl) {
+        gsap.set(handleEl, { x: 0, opacity: 1, pointerEvents: "auto" });
+      }
+      navStateRef.current = "docked-collapsed";
+      setNavState("docked-collapsed");
+      return;
+    }
+
+    drawerTlRef.current?.reverse();
+  }, [clearCloseTimer, prefersReducedMotion]);
+
+  // Schedule drawer close with 175ms debounce to avoid accidental closing
+  const scheduleCloseDrawer = useCallback(() => {
+    if (orientationRef.current !== "vertical") return;
+    if (navStateRef.current !== "docked-expanded") return;
+
+    clearCloseTimer();
+    closeTimerRef.current = setTimeout(() => {
+      closeTimerRef.current = null;
+      closeDrawerNow();
+    }, 175);
+  }, [clearCloseTimer, closeDrawerNow]);
+
+  // Phase 1 -> 2: Playful elastic entrance from below viewport on reaching About Me
+  const playPlayfulEntrance = useCallback(() => {
+    const stageEl = stageRef.current;
+    if (!stageEl) return;
+
+    clearCloseTimer();
+    const token = ++transitionTokenRef.current;
+    stageTweenRef.current?.kill();
+
+    navStateRef.current = "horizontal";
+    setNavState("horizontal");
+
+    if (drawerNavRef.current) {
+      gsap.set(drawerNavRef.current, {
+        clearProps: "x,opacity,visibility,pointerEvents",
+      });
+    }
+
+    if (prefersReducedMotion) {
+      gsap.set(stageEl, {
+        x: 0,
+        y: 0,
+        rotate: 0,
+        scaleX: 1,
+        scaleY: 1,
+        opacity: 1,
+      });
+      return;
+    }
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        if (token !== transitionTokenRef.current) return;
+        navStateRef.current = "horizontal";
+        setNavState("horizontal");
+      },
+    });
+
     tl.fromTo(
-      el,
+      stageEl,
       {
         x: 0,
         y: 120,
         rotate: -8,
-        scaleX: 0.9,
-        scaleY: 1.1,
+        scaleX: 0.85,
+        scaleY: 1.12,
         opacity: 0,
       },
       {
-        y: -12,
+        y: -14,
         rotate: 1.5,
         scaleX: 1.04,
         scaleY: 0.95,
@@ -92,150 +250,405 @@ export default function MorphingPillNav({ theme = "dark" }) {
         duration: 0.52,
         ease: "power3.out",
       }
-    ).to(el, {
+    ).to(stageEl, {
       y: 0,
       rotate: 0,
       scaleX: 1,
       scaleY: 1,
-      duration: 0.38,
-      ease: "back.out(1.6)",
-      clearProps: "transform",
+      duration: 0.4,
+      ease: "elastic.out(1, 0.72)",
     });
 
-    entranceTweenRef.current = tl;
-  }, [prefersReducedMotion]);
+    stageTweenRef.current = tl;
+  }, [clearCloseTimer, prefersReducedMotion]);
 
+  // Returning to Hero: downward exit animation, then hide completely
   const playHideExit = useCallback(() => {
-    const el = entranceRef.current;
-    if (!el) return;
+    const stageEl = stageRef.current;
+    if (!stageEl) return;
 
-    entranceTweenRef.current?.kill();
+    clearCloseTimer();
+    const token = ++transitionTokenRef.current;
+    stageTweenRef.current?.kill();
+    drawerTlRef.current?.kill();
+    pendingPhaseRef.current = null;
+
+    navStateRef.current = "transitioning";
+    setNavState("transitioning");
+
+    const finalizeHide = () => {
+      if (token !== transitionTokenRef.current) return;
+      navStateRef.current = "hidden";
+      setNavState("hidden");
+      if (orientationRef.current !== "horizontal") {
+        orientationRef.current = "horizontal";
+        setOrientation("horizontal");
+
+        if (drawerNavRef.current) {
+          gsap.set(drawerNavRef.current, {
+            clearProps: "x,opacity,visibility,pointerEvents",
+          });
+        }
+      }
+    };
 
     if (prefersReducedMotion) {
-      gsap.set(el, { opacity: 0 });
+      gsap.set(stageEl, { opacity: 0 });
+      finalizeHide();
       return;
     }
 
-    entranceTweenRef.current = gsap.to(el, {
-      y: 90,
+    const tl = gsap.timeline({ onComplete: finalizeHide });
+    tl.to(stageEl, {
+      y: -10,
+      rotate: 1.2,
+      scaleX: 1.03,
+      scaleY: 0.96,
+      duration: 0.18,
+      ease: "power2.out",
+    }).to(stageEl, {
+      y: 130,
+      rotate: -7,
+      scaleX: 0.88,
+      scaleY: 1.08,
       opacity: 0,
-      duration: 0.28,
-      ease: "power2.in",
+      duration: 0.36,
+      ease: "power3.in",
     });
-  }, [prefersReducedMotion]);
 
-  // Sink into bottom & disappear -> appear on right (and reverse on scroll up)
-  const transitionToOrientation = useCallback(
-    (nextOrientation) => {
-      if (orientationRef.current === nextOrientation) return;
-      const el = entranceRef.current;
+    stageTweenRef.current = tl;
+  }, [clearCloseTimer, prefersReducedMotion]);
 
-      if (!el || prefersReducedMotion) {
-        orientationRef.current = nextOrientation;
-        setOrientation(nextOrientation);
-        if (el) gsap.set(el, { clearProps: "transform", opacity: 1 });
+  // Horizontal -> Vertical sequential exit-then-handle-enter
+  const dockToRight = useCallback(() => {
+    if (!canDockRef.current) return;
+    if (
+      orientationRef.current === "vertical" &&
+      navStateRef.current !== "transitioning"
+    ) {
+      return;
+    }
+
+    const stageEl = stageRef.current;
+    if (!stageEl) return;
+
+    clearCloseTimer();
+    const token = ++transitionTokenRef.current;
+    stageTweenRef.current?.kill();
+    drawerTlRef.current?.kill();
+
+    navStateRef.current = "transitioning";
+    setNavState("transitioning");
+
+    const switchOffscreenToVertical = () => {
+      if (token !== transitionTokenRef.current) return;
+      pendingPhaseRef.current = { type: "enterHandle", token };
+      orientationRef.current = "vertical";
+      setOrientation("vertical");
+    };
+
+    if (prefersReducedMotion) {
+      switchOffscreenToVertical();
+      return;
+    }
+
+    // Step 2: Entire horizontal navbar exits vertically downwards through bottom
+    stageTweenRef.current = gsap.to(stageEl, {
+      x: 0,
+      y: 140,
+      rotate: 0,
+      scaleX: 1,
+      scaleY: 1,
+      opacity: 0,
+      duration: 0.44,
+      ease: "power3.in",
+      onComplete: switchOffscreenToVertical,
+    });
+  }, [clearCloseTimer, prefersReducedMotion]);
+
+  // Vertical -> Horizontal reverse scroll sequential exit-then-bottom-enter
+  const undockToBottom = useCallback(() => {
+    if (
+      orientationRef.current === "horizontal" &&
+      navStateRef.current !== "transitioning"
+    ) {
+      return;
+    }
+
+    clearCloseTimer();
+    const token = ++transitionTokenRef.current;
+    stageTweenRef.current?.kill();
+    drawerTlRef.current?.kill();
+
+    navStateRef.current = "transitioning";
+    setNavState("transitioning");
+
+    const switchOffscreenToHorizontal = () => {
+      if (token !== transitionTokenRef.current) return;
+      pendingPhaseRef.current = { type: "enterHorizontal", token };
+      orientationRef.current = "horizontal";
+      setOrientation("horizontal");
+    };
+
+    if (prefersReducedMotion) {
+      switchOffscreenToHorizontal();
+      return;
+    }
+
+    const tl = gsap.timeline({ onComplete: switchOffscreenToHorizontal });
+    if (drawerNavRef.current) {
+      tl.to(
+        drawerNavRef.current,
+        {
+          x: () => Math.max(drawerNavRef.current.offsetWidth + 44, 240),
+          opacity: 0,
+          duration: 0.28,
+          ease: "power3.in",
+        },
+        0
+      );
+    }
+    if (handleRef.current) {
+      tl.to(
+        handleRef.current,
+        {
+          x: 56,
+          opacity: 0,
+          duration: 0.28,
+          ease: "power3.in",
+        },
+        0
+      );
+    }
+
+    stageTweenRef.current = tl;
+  }, [clearCloseTimer, prefersReducedMotion]);
+
+  // Step 3 & Step 6 completion: after React commits new orientation DOM offscreen, reveal the target
+  useLayoutEffect(() => {
+    const phase = pendingPhaseRef.current;
+    if (!phase) return;
+    if (phase.token !== transitionTokenRef.current) {
+      pendingPhaseRef.current = null;
+      return;
+    }
+
+    if (phase.type === "enterHandle" && orientation === "vertical") {
+      pendingPhaseRef.current = null;
+      const stageEl = stageRef.current;
+      const handleEl = handleRef.current;
+      if (!stageEl || !handleEl) return;
+
+      gsap.set(stageEl, {
+        x: 0,
+        y: 0,
+        rotate: 0,
+        scaleX: 1,
+        scaleY: 1,
+        opacity: 1,
+      });
+
+      setupVerticalDrawerTimeline();
+
+      if (prefersReducedMotion) {
+        gsap.set(handleEl, { x: 0, opacity: 1, pointerEvents: "auto" });
+        navStateRef.current = "docked-collapsed";
+        setNavState("docked-collapsed");
         return;
       }
 
-      entranceTweenRef.current?.kill();
+      // Slide ONLY the compact vertical MENU handle into view from the right edge (300-400ms)
+      stageTweenRef.current = gsap.fromTo(
+        handleEl,
+        { x: 56, opacity: 0, pointerEvents: "auto" },
+        {
+          x: 0,
+          opacity: 1,
+          duration: 0.35,
+          ease: "power3.out",
+          onComplete: () => {
+            if (phase.token !== transitionTokenRef.current) return;
+            navStateRef.current = "docked-collapsed";
+            setNavState("docked-collapsed");
+          },
+        }
+      );
+    } else if (
+      phase.type === "enterHorizontal" &&
+      orientation === "horizontal"
+    ) {
+      pendingPhaseRef.current = null;
+      const stageEl = stageRef.current;
+      if (!stageEl) return;
 
-      if (nextOrientation === "vertical") {
-        const tl = gsap.timeline();
-        tl.to(el, {
-          y: 110,
-          opacity: 0,
-          scale: 0.96,
-          duration: 0.28,
-          ease: "power2.in",
-          onComplete: () => {
-            orientationRef.current = "vertical";
-            setOrientation("vertical");
-          },
-        }).fromTo(
-          el,
-          { x: 90, y: 0, rotate: 0, scale: 0.95, opacity: 0 },
-          {
-            x: 0,
-            y: 0,
-            scale: 1,
-            opacity: 1,
-            duration: 0.42,
-            ease: "back.out(1.35)",
-            clearProps: "transform",
-          }
-        );
-        entranceTweenRef.current = tl;
-      } else {
-        const tl = gsap.timeline();
-        tl.to(el, {
-          x: 90,
-          opacity: 0,
-          scale: 0.96,
-          duration: 0.25,
-          ease: "power2.in",
-          onComplete: () => {
-            orientationRef.current = "horizontal";
-            setOrientation("horizontal");
-          },
-        }).fromTo(
-          el,
-          { x: 0, y: 100, rotate: 0, scale: 0.95, opacity: 0 },
-          {
-            x: 0,
-            y: 0,
-            scale: 1,
-            opacity: 1,
-            duration: 0.4,
-            ease: "back.out(1.4)",
-            clearProps: "transform",
-          }
-        );
-        entranceTweenRef.current = tl;
+      if (drawerNavRef.current) {
+        gsap.set(drawerNavRef.current, {
+          clearProps: "x,opacity,visibility,pointerEvents",
+        });
       }
-    },
-    [prefersReducedMotion]
-  );
 
-  // GSAP ScrollTrigger: Lifecycle & Active-Section Tracking
+      if (prefersReducedMotion) {
+        gsap.set(stageEl, {
+          x: 0,
+          y: 0,
+          rotate: 0,
+          scaleX: 1,
+          scaleY: 1,
+          opacity: 1,
+        });
+        navStateRef.current = "horizontal";
+        setNavState("horizontal");
+        return;
+      }
+
+      stageTweenRef.current = gsap.fromTo(
+        stageEl,
+        { x: 0, y: 120, rotate: 0, scaleX: 1, scaleY: 1, opacity: 0 },
+        {
+          x: 0,
+          y: 0,
+          opacity: 1,
+          duration: 0.44,
+          ease: "back.out(1.2)",
+          onComplete: () => {
+            if (phase.token !== transitionTokenRef.current) return;
+            navStateRef.current = "horizontal";
+            setNavState("horizontal");
+          },
+        }
+      );
+    }
+  }, [orientation, prefersReducedMotion, setupVerticalDrawerTimeline]);
+
+  // Responsive clearance check on resize
+  useEffect(() => {
+    const handleResize = () => {
+      const allowed = checkVerticalClearance();
+      canDockRef.current = allowed;
+      setCanDockVertical(allowed);
+
+      if (!allowed && orientationRef.current === "vertical") {
+        clearCloseTimer();
+        transitionTokenRef.current += 1;
+        pendingPhaseRef.current = null;
+        stageTweenRef.current?.kill();
+        drawerTlRef.current?.kill();
+
+        orientationRef.current = "horizontal";
+        setOrientation("horizontal");
+
+        if (drawerNavRef.current) {
+          gsap.set(drawerNavRef.current, {
+            clearProps: "x,opacity,visibility,pointerEvents",
+          });
+        }
+
+        if (navStateRef.current !== "hidden") {
+          navStateRef.current = "horizontal";
+          setNavState("horizontal");
+          if (stageRef.current) {
+            gsap.set(stageRef.current, {
+              x: 0,
+              y: 0,
+              rotate: 0,
+              scaleX: 1,
+              scaleY: 1,
+              opacity: 1,
+            });
+          }
+        }
+      }
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [clearCloseTimer]);
+
+  // Escape key closes expanded vertical drawer
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (
+        event.key === "Escape" &&
+        orientationRef.current === "vertical" &&
+        navStateRef.current === "docked-expanded"
+      ) {
+        const focusWasInside = drawerRegionRef.current?.contains(
+          document.activeElement
+        );
+        closeDrawerNow();
+        if (focusWasInside) {
+          handleRef.current?.focus();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [closeDrawerNow]);
+
+  // GSAP ScrollTrigger: Lifecycle thresholds with hysteresis & active-section tracking
   useEffect(() => {
     const aboutEl = document.getElementById("about");
-    if (!aboutEl) return undefined;
+    const stageEl = stageRef.current;
+    if (!aboutEl || !stageEl) return undefined;
 
     const ctx = gsap.context(() => {
-      // 1. Reveal / Hide PillNav when About Me enters or leaves back to Hero
-      const revealTrigger = ScrollTrigger.create({
+      // 1. Reveal PillNav on entering About Me (hysteresis: enter top 75%, leave back top 82%)
+      const revealEnterTrigger = ScrollTrigger.create({
         trigger: aboutEl,
         start: "top 75%",
         end: "max",
         onEnter: () => {
-          if (!isVisibleRef.current) {
-            isVisibleRef.current = true;
-            setIsVisible(true);
+          if (
+            navStateRef.current === "hidden" ||
+            navStateRef.current === "transitioning"
+          ) {
+            if (orientationRef.current !== "horizontal") {
+              orientationRef.current = "horizontal";
+              setOrientation("horizontal");
+            }
             playPlayfulEntrance();
           }
         },
+      });
+
+      ScrollTrigger.create({
+        trigger: aboutEl,
+        start: "top 82%",
+        end: "max",
         onLeaveBack: () => {
-          if (isVisibleRef.current) {
-            isVisibleRef.current = false;
-            setIsVisible(false);
+          if (navStateRef.current !== "hidden") {
             playHideExit();
           }
         },
       });
 
-      // 2. Sink into bottom and re-appear vertically on right at ~30% into About Me
-      const dockTrigger = ScrollTrigger.create({
+      // 2. Docking thresholds (hysteresis: 32% top -> dock right, 22% top -> undock bottom)
+      const dockEnterTrigger = ScrollTrigger.create({
         trigger: aboutEl,
-        start: "30% top",
+        start: "32% top",
         end: "max",
         onEnter: () => {
-          if (canDockRef.current) {
-            transitionToOrientation("vertical");
+          if (
+            canDockRef.current &&
+            navStateRef.current !== "hidden" &&
+            orientationRef.current !== "vertical"
+          ) {
+            dockToRight();
           }
         },
+      });
+
+      ScrollTrigger.create({
+        trigger: aboutEl,
+        start: "22% top",
+        end: "max",
         onLeaveBack: () => {
-          if (revealTrigger.isActive) {
-            transitionToOrientation("horizontal");
+          if (
+            navStateRef.current !== "hidden" &&
+            orientationRef.current === "vertical"
+          ) {
+            undockToBottom();
           }
         },
       });
@@ -256,37 +669,58 @@ export default function MorphingPillNav({ theme = "dark" }) {
 
       ScrollTrigger.refresh();
 
-      // Sync initial deep-scroll / page refresh state immediately
-      if (dockTrigger.isActive && canDockRef.current) {
-        isVisibleRef.current = true;
-        orientationRef.current = "vertical";
-        setIsVisible(true);
-        setOrientation("vertical");
-        if (entranceRef.current) {
-          gsap.set(entranceRef.current, { clearProps: "transform", opacity: 1 });
-        }
-      } else if (revealTrigger.isActive) {
-        isVisibleRef.current = true;
-        orientationRef.current = "horizontal";
-        setIsVisible(true);
-        setOrientation("horizontal");
-        if (entranceRef.current) {
-          gsap.set(entranceRef.current, { clearProps: "transform", opacity: 1 });
+      // Sync initial deep-scroll / page refresh state immediately without stray animations
+      if (revealEnterTrigger.isActive) {
+        gsap.set(stageEl, {
+          x: 0,
+          y: 0,
+          rotate: 0,
+          scaleX: 1,
+          scaleY: 1,
+          opacity: 1,
+        });
+        if (dockEnterTrigger.isActive && canDockRef.current) {
+          orientationRef.current = "vertical";
+          setOrientation("vertical");
+          navStateRef.current = "docked-collapsed";
+          setNavState("docked-collapsed");
+          requestAnimationFrame(() => {
+            setupVerticalDrawerTimeline();
+            if (handleRef.current) {
+              gsap.set(handleRef.current, {
+                x: 0,
+                opacity: 1,
+                pointerEvents: "auto",
+              });
+            }
+          });
+        } else {
+          orientationRef.current = "horizontal";
+          setOrientation("horizontal");
+          navStateRef.current = "horizontal";
+          setNavState("horizontal");
         }
       } else {
-        isVisibleRef.current = false;
-        setIsVisible(false);
-        if (entranceRef.current) {
-          gsap.set(entranceRef.current, { opacity: 0 });
-        }
+        navStateRef.current = "hidden";
+        setNavState("hidden");
+        gsap.set(stageEl, { opacity: 0 });
       }
     });
 
     return () => {
-      entranceTweenRef.current?.kill();
+      clearCloseTimer();
+      stageTweenRef.current?.kill();
+      drawerTlRef.current?.kill();
       ctx.revert();
     };
-  }, [playPlayfulEntrance, playHideExit, transitionToOrientation]);
+  }, [
+    clearCloseTimer,
+    dockToRight,
+    playHideExit,
+    playPlayfulEntrance,
+    setupVerticalDrawerTimeline,
+    undockToBottom,
+  ]);
 
   const handleItemClick = useCallback(
     (item, _, event) => {
@@ -298,35 +732,95 @@ export default function MorphingPillNav({ theme = "dark" }) {
     [scrollTo]
   );
 
-  const isHidden = !isVisible;
+  const isStageHidden = navState === "hidden";
+  const isVertical = orientation === "vertical";
+  const isExpanded = navState === "docked-expanded";
+
+  // Hidden navigation links must never receive keyboard focus
+  const areLinksHidden =
+    navState === "hidden" ||
+    navState === "transitioning" ||
+    (isVertical && !isExpanded);
 
   return (
     <div
       className={`${styles.fixedStage} ${
-        orientation === "vertical" ? styles.dockRight : styles.dockBottom
-      } ${isHidden ? styles.isHidden : styles.isVisible}`}
+        isVertical ? styles.dockRight : styles.dockBottom
+      } ${isStageHidden ? styles.isHidden : styles.isVisible}`}
     >
-      <div ref={entranceRef} className={styles.entranceShell}>
-        <PillNav
-          items={NAV_ITEMS}
-          activeHref={activeHref}
-          onItemClick={handleItemClick}
-          theme={theme}
-          orientation={orientation}
-          panelDirection="up"
-          layout="joined"
-          itemStyle="plain"
-          hoverEffect="glide"
-          indicator="pill"
-          surface="solid"
-          size="md"
-          bounce={0.4}
-          stretch={0.6}
-          intro={false}
-          collapse="auto"
-          isHidden={isHidden}
-          ariaLabel="Section navigation"
-        />
+      {/* Layer 1: Stage wrapper owned by GSAP horizontal entrance/exit */}
+      <div ref={stageRef} className={styles.stageShell}>
+        {/* Layer 2: Shared interaction region (MENU handle + vertical PillNav, zero dead space) */}
+        <div
+          ref={drawerRegionRef}
+          className={`${styles.drawerRegion} ${
+            isVertical ? styles.drawerRegionVertical : ""
+          }`}
+          onMouseEnter={() => {
+            if (isVertical) openDrawer();
+          }}
+          onMouseLeave={() => {
+            if (isVertical) scheduleCloseDrawer();
+          }}
+          onFocus={() => {
+            if (isVertical) openDrawer();
+          }}
+          onBlur={(e) => {
+            if (
+              isVertical &&
+              !e.currentTarget.contains(e.relatedTarget)
+            ) {
+              scheduleCloseDrawer();
+            }
+          }}
+        >
+          {isVertical && (
+            <div className={styles.handleAnchor}>
+              <button
+                ref={handleRef}
+                type="button"
+                className={styles.rightHandle}
+                aria-label="Open section navigation"
+                aria-expanded={isExpanded}
+                onClick={() => {
+                  if (isExpanded) {
+                    closeDrawerNow();
+                  } else {
+                    openDrawer();
+                  }
+                }}
+              >
+                <span className={styles.handleBar} aria-hidden="true" />
+                <span className={styles.handleLabel}>MENU</span>
+              </button>
+            </div>
+          )}
+
+          {/* Layer 3: Vertical drawer slide wrapper owned by GSAP timeline */}
+          <div ref={drawerNavRef} className={styles.drawerNavShell}>
+            {/* Layer 4: PillNav internal spring glide & active indicator engine */}
+            <PillNav
+              items={NAV_ITEMS}
+              activeHref={activeHref}
+              onItemClick={handleItemClick}
+              theme={theme}
+              orientation={orientation}
+              panelDirection="up"
+              layout="joined"
+              itemStyle="plain"
+              hoverEffect="glide"
+              indicator="pill"
+              surface="solid"
+              size="md"
+              bounce={0.4}
+              stretch={0.6}
+              intro={false}
+              collapse="auto"
+              isHidden={areLinksHidden}
+              ariaLabel="Section navigation"
+            />
+          </div>
+        </div>
       </div>
     </div>
   );
