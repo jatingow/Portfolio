@@ -110,8 +110,69 @@
 .drawerNavShell {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   max-width: 100%;
   will-change: transform, opacity;
+}
+
+.drawerNavShellVertical {
+  flex-direction: column;
+}
+
+/* Compact PillNav-matched Light / Dark / System switcher */
+.themeCapsule {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 30px -14px rgba(0, 0, 0, 0.45);
+  flex-shrink: 0;
+}
+
+.themeOptionBtn {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tx-muted);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.themeOptionBtn:hover {
+  color: var(--tx);
+  background: var(--interactive-hover);
+}
+
+.themeOptionBtn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.themeOptionActive {
+  color: var(--accent-foreground);
+  background: var(--tx);
+}
+
+[data-theme="light"] .themeOptionActive {
+  color: #ffffff;
+  background: #09090b;
+}
+
+.themeOptionActive:hover {
+  color: var(--accent-foreground);
+  background: var(--tx);
+}
+
+[data-theme="light"] .themeOptionActive:hover {
+  color: #ffffff;
+  background: #09090b;
 }
 
 @media (max-width: 767px) {
@@ -124,5 +185,10 @@
   .drawerNavShell {
     width: 100%;
     justify-content: center;
+  }
+
+  .themeOptionBtn {
+    width: 24px;
+    height: 24px;
   }
 }

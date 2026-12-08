@@ -1,386 +1,342 @@
 import { useEffect, useRef } from "react";
 
-function resolveCursorColor(rawValue, targetEl) {
-  if (!rawValue) return null;
-  const trimmed = rawValue.trim();
-  const varMatch = trimmed.match(/^var\(\s*(--[^,\s)]+)/);
-  if (varMatch && targetEl) {
-    const resolved = getComputedStyle(targetEl)
-      .getPropertyValue(varMatch[1])
-      .trim();
-    return resolved || trimmed;
+const LABELS = {
+  view: "VIEW",
+  open: "OPEN",
+  copy: "COPY",
+  copied: "COPIED",
+};
+
+function resolveCursorState(target) {
+  if (!target || !(target instanceof Element)) {
+    return "default";
   }
-  return trimmed;
+
+  // 1. Native cursor over text, inputs, code, and draggable elements
+  if (
+    target.closest(
+      "[data-cursor='text'], [data-cursor-state='native'], [data-cursor='disable'], [data-cursor='drag'], [data-cursor-state='drag'], [data-cursor-state='grab'], [draggable='true'], input, textarea, select, [contenteditable='true'], pre, code"
+    )
+  ) {
+    return "native";
+  }
+
+  // 2. Explicit data-cursor attributes
+  const explicit = target.closest("[data-cursor]");
+  if (explicit) {
+    const val = explicit.getAttribute("data-cursor");
+    if (val === "view" || val === "open" || val === "copy" || val === "copied") {
+      return val;
+    }
+    if (val === "button" || val === "nav") {
+      return "interactive";
+    }
+  }
+
+  // 3. Legacy data-cursor-view / data-cursor-state attributes
+  if (target.closest("[data-cursor-view]")) {
+    return "view";
+  }
+
+  const legacy = target.closest("[data-cursor-state], [data-cursor-mode]");
+  if (legacy) {
+    const raw =
+      legacy.getAttribute("data-cursor-state") ||
+      legacy.getAttribute("data-cursor-mode");
+    if (raw === "external") return "open";
+    if (raw === "copy" || raw === "copied") return raw;
+    if (raw === "link" || raw === "inspect" || raw === "up") {
+      return "interactive";
+    }
+  }
+
+  // 4. General interactive elements & external links
+  const interactive = target.closest(
+    "a, button, [role='button'], [role='tab'], [data-hover='true']"
+  );
+  if (interactive) {
+    const isExternal =
+      interactive.tagName === "A" &&
+      (interactive.getAttribute("target") === "_blank" ||
+        (interactive.getAttribute("href") || "").startsWith("mailto:"));
+    return isExternal ? "open" : "interactive";
+  }
+
+  return "default";
 }
 
 export default function CustomCursor() {
-  const dotRef = useRef(null);
-  const ringRef = useRef(null);
-  const mousePos = useRef({ x: -100, y: -100 });
-  const ringPos = useRef({ x: -100, y: -100 });
-  const rafId = useRef(null);
-  const activeColorElRef = useRef(null);
-  const activeStateElRef = useRef(null);
-  const lastHoveredElRef = useRef(null);
-  const isPointerDownRef = useRef(false);
+  const cursorRef = useRef(null);
+  const labelRef = useRef(null);
+  const rippleRef = useRef(null);
 
   useEffect(() => {
-    // Only enable on desktop pointer-fine devices
+    const cursorEl = cursorRef.current;
+    const labelEl = labelRef.current;
+    const rippleEl = rippleRef.current;
+    if (!cursorEl || !labelEl) return undefined;
+
     const fineQuery = window.matchMedia("(pointer: fine)");
-    if (!fineQuery.matches) return;
-
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let prefersReducedMotion = motionQuery.matches;
 
-    document.body.classList.add("custom-cursor-active");
-    document.body.dataset.cursorState = "default";
+    let isEnabled = fineQuery.matches && !motionQuery.matches;
+    let isTouchSuppressed = false;
+    let isVisible = false;
+    let isPressed = false;
 
-    const applyCursorColor = (color) => {
-      if (color) {
-        dotRef.current?.style.setProperty("--cursor-color", color);
-        ringRef.current?.style.setProperty("--cursor-color", color);
-      } else {
-        dotRef.current?.style.removeProperty("--cursor-color");
-        ringRef.current?.style.removeProperty("--cursor-color");
+    let lastX = -100;
+    let lastY = -100;
+    let lastState = "";
+    let lastLabel = "";
+    let lastTransform = "";
+    let lastHoveredEl = null;
+    let copyCheckTimer = null;
+
+    const setBodyActive = (active) => {
+      document.body.classList.toggle("custom-cursor-active", active);
+      if (!active) {
+        delete document.body.dataset.cursorState;
+        delete document.body.dataset.cursorPressed;
       }
     };
 
-    const applyCursorSize = (sizeVal) => {
-      if (sizeVal) {
-        const px = /^\d+$/.test(sizeVal.trim()) ? `${sizeVal.trim()}px` : sizeVal.trim();
-        ringRef.current?.style.setProperty("--cursor-size", px);
-      } else {
-        ringRef.current?.style.removeProperty("--cursor-size");
+    const setCursorState = (nextState) => {
+      if (nextState === lastState) return;
+      lastState = nextState;
+      document.body.dataset.cursorState = nextState;
+
+      const nextLabel = LABELS[nextState] || "";
+      if (nextLabel !== lastLabel) {
+        lastLabel = nextLabel;
+        labelEl.textContent = nextLabel;
       }
     };
 
-    const setCursorState = (state) => {
-      document.body.dataset.cursorState = state || "default";
+    const setVisible = (visible) => {
+      if (visible === isVisible) return;
+      isVisible = visible;
+      cursorEl.style.opacity = visible ? "1" : "0";
     };
 
-    const evaluateElement = (rawTarget) => {
-      if (!rawTarget || !(rawTarget instanceof Element)) {
-        activeColorElRef.current = null;
-        activeStateElRef.current = null;
-        applyCursorColor(null);
-        applyCursorSize(null);
-        setCursorState("default");
-        return;
+    const setPressed = (pressed) => {
+      if (pressed === isPressed) return;
+      isPressed = pressed;
+      document.body.dataset.cursorPressed = pressed ? "true" : "false";
+    };
+
+    const updatePosition = (x, y) => {
+      lastX = x;
+      lastY = y;
+      const next = `translate3d(${x}px, ${y}px, 0)`;
+      if (next !== lastTransform) {
+        lastTransform = next;
+        cursorEl.style.transform = next;
       }
+    };
 
-      lastHoveredElRef.current = rawTarget;
-
-      // 1. Contextual colour (independent of state)
-      const colorTarget = rawTarget.closest("[data-cursor-color]");
-      if (colorTarget) {
-        activeColorElRef.current = colorTarget;
-        const resolved = resolveCursorColor(
-          colorTarget.getAttribute("data-cursor-color"),
-          colorTarget
-        );
-        applyCursorColor(resolved);
-      } else {
-        activeColorElRef.current = null;
-        applyCursorColor(null);
-      }
-
-      // 2. Optional custom ring size
-      const sizeTarget = rawTarget.closest("[data-cursor-size]");
-      applyCursorSize(sizeTarget?.getAttribute("data-cursor-size") || null);
-
-      // 3. Native text selection / input fallback
-      const nativeTarget = rawTarget.closest(
-        "[data-cursor-state='native'], input, textarea, select, [contenteditable='true'], pre, code"
-      );
-      if (nativeTarget) {
-        activeStateElRef.current = nativeTarget;
-        setCursorState("native");
-        return;
-      }
-
-      // 4. Legacy showcase VIEW badge
-      const viewTarget = rawTarget.closest("[data-cursor-view]");
-      if (viewTarget) {
-        activeStateElRef.current = viewTarget;
-        setCursorState("view");
-        return;
-      }
-
-      // 5. Declarative data-cursor-state (or legacy data-cursor-mode)
-      const stateTarget = rawTarget.closest(
-        "[data-cursor-state], [data-cursor-mode]"
-      );
-      if (stateTarget) {
-        activeStateElRef.current = stateTarget;
-        const explicit =
-          stateTarget.getAttribute("data-cursor-state") ||
-          stateTarget.getAttribute("data-cursor-mode");
-        const normalized = explicit === "grab" ? "drag" : explicit;
-
-        if (normalized === "drag" && isPointerDownRef.current) {
-          setCursorState("grabbing");
-        } else {
-          setCursorState(normalized || "link");
-        }
-
-        // Apply success green automatically for copied state when no explicit override
-        if (normalized === "copied" && !colorTarget) {
-          applyCursorColor("#10B981");
-        }
-        return;
-      }
-
-      // 6. Automatic interactive element & external-link detection
-      const interactive = rawTarget.closest(
-        "a, button, [role='button'], [role='tab'], [data-hover='true']"
-      );
-      if (interactive) {
-        activeStateElRef.current = interactive;
-        const isExternal =
-          interactive.tagName === "A" &&
-          (interactive.getAttribute("target") === "_blank" ||
-            (interactive.getAttribute("href") || "").startsWith("mailto:"));
-        setCursorState(isExternal ? "external" : "link");
-        return;
-      }
-
-      activeStateElRef.current = null;
-      setCursorState("default");
+    const triggerRipple = () => {
+      if (!rippleEl || !isEnabled || isTouchSuppressed) return;
+      rippleEl.classList.remove("is-rippling");
+      // Restart short CSS ripple animation cleanly
+      void rippleEl.offsetWidth;
+      rippleEl.classList.add("is-rippling");
     };
 
     const hideCursor = () => {
-      if (dotRef.current) dotRef.current.style.opacity = "0";
-      if (ringRef.current) ringRef.current.style.opacity = "0";
-      isPointerDownRef.current = false;
-      document.body.dataset.cursorPressed = "false";
-      activeColorElRef.current = null;
-      activeStateElRef.current = null;
-      lastHoveredElRef.current = null;
-      applyCursorColor(null);
-      applyCursorSize(null);
+      if (copyCheckTimer) {
+        clearTimeout(copyCheckTimer);
+        copyCheckTimer = null;
+      }
+      setVisible(false);
+      setPressed(false);
+      lastHoveredEl = null;
       setCursorState("default");
     };
 
-    const handleMouseMove = (e) => {
-      mousePos.current = { x: e.clientX, y: e.clientY };
+    const evaluateTarget = (el) => {
+      lastHoveredEl = el instanceof Element ? el : null;
+      setCursorState(resolveCursorState(lastHoveredEl));
+    };
 
-      if (dotRef.current) {
-        dotRef.current.style.opacity = "1";
-        dotRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`;
-      }
-      if (ringRef.current) {
-        ringRef.current.style.opacity = "1";
-        if (prefersReducedMotion) {
-          ringPos.current = { x: e.clientX, y: e.clientY };
-          ringRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`;
+    const handlePointerMove = (e) => {
+      if (e.pointerType === "touch") {
+        if (!isTouchSuppressed) {
+          isTouchSuppressed = true;
+          hideCursor();
+          setBodyActive(false);
         }
+        return;
       }
 
-      // Guard against removed/unmounted elements leaving stale state
-      if (
-        (activeColorElRef.current && !activeColorElRef.current.isConnected) ||
-        (activeStateElRef.current && !activeStateElRef.current.isConnected)
-      ) {
-        evaluateElement(e.target);
+      if (isTouchSuppressed) {
+        isTouchSuppressed = false;
+        if (isEnabled) setBodyActive(true);
       }
-    };
+      if (!isEnabled) return;
 
-    const handleMouseOver = (e) => {
-      evaluateElement(e.target);
-    };
+      updatePosition(e.clientX, e.clientY);
+      setVisible(true);
 
-    const handlePointerDown = () => {
-      isPointerDownRef.current = true;
-      document.body.dataset.cursorPressed = "true";
-      if (document.body.dataset.cursorState === "drag") {
-        setCursorState("grabbing");
+      if (lastHoveredEl && !lastHoveredEl.isConnected) {
+        evaluateTarget(e.target);
       }
     };
 
-    const handlePointerUp = () => {
-      isPointerDownRef.current = false;
-      document.body.dataset.cursorPressed = "false";
-      requestAnimationFrame(() => {
-        if (lastHoveredElRef.current?.isConnected) {
-          evaluateElement(lastHoveredElRef.current);
-        }
-      });
+    const handlePointerOver = (e) => {
+      if (e.pointerType === "touch" || !isEnabled || isTouchSuppressed) return;
+      evaluateTarget(e.target);
+    };
+
+    const handlePointerEnter = (e) => {
+      if (e.pointerType === "touch" || !isEnabled || isTouchSuppressed) return;
+      setVisible(true);
+      evaluateTarget(e.target);
+    };
+
+    const handlePointerLeave = () => {
+      hideCursor();
+    };
+
+    const handlePointerDown = (e) => {
+      if (e.pointerType === "touch" || !isEnabled || isTouchSuppressed) return;
+      setPressed(true);
+      triggerRipple();
+    };
+
+    const handlePointerUp = (e) => {
+      if (e.pointerType === "touch") return;
+      setPressed(false);
+      if (!isEnabled || isTouchSuppressed || !isVisible) return;
+
+      const el = document.elementFromPoint(lastX, lastY);
+      evaluateTarget(el || lastHoveredEl);
+
+      // Re-check copyable element shortly after click to reflect verified COPIED state
+      if (lastState === "copy") {
+        if (copyCheckTimer) clearTimeout(copyCheckTimer);
+        copyCheckTimer = setTimeout(() => {
+          copyCheckTimer = null;
+          if (lastHoveredEl?.isConnected) {
+            evaluateTarget(lastHoveredEl);
+          }
+        }, 65);
+      }
+    };
+
+    const handlePointerCancel = () => {
+      setPressed(false);
+    };
+
+    const handleCopy = () => {
+      if (!isEnabled || isTouchSuppressed || !isVisible) return;
+      if (lastState === "copy") {
+        setCursorState("copied");
+      }
     };
 
     const handleScroll = () => {
-      const { x, y } = mousePos.current;
-      if (x < 0 || y < 0) return;
-      const el = document.elementFromPoint(x, y);
-      if (el) evaluateElement(el);
+      if (!isEnabled || isTouchSuppressed || !isVisible) return;
+      if (lastX < 0 || lastY < 0) return;
+      const el = document.elementFromPoint(lastX, lastY);
+      if (el) evaluateTarget(el);
+    };
+
+    const handleBlur = () => {
+      hideCursor();
     };
 
     const handleVisibilityChange = () => {
       if (document.hidden) hideCursor();
     };
 
-    const handleMotionChange = (e) => {
-      prefersReducedMotion = e.matches;
-      if (!prefersReducedMotion && !rafId.current) {
-        rafId.current = requestAnimationFrame(render);
+    const syncCapability = () => {
+      isEnabled = fineQuery.matches && !motionQuery.matches;
+      if (!isEnabled) {
+        hideCursor();
+        setBodyActive(false);
+      } else if (!isTouchSuppressed) {
+        setBodyActive(true);
+        setCursorState("default");
       }
     };
 
-    const render = () => {
-      if (prefersReducedMotion) {
-        rafId.current = null;
-        return;
-      }
-
-      ringPos.current.x += (mousePos.current.x - ringPos.current.x) * 0.24;
-      ringPos.current.y += (mousePos.current.y - ringPos.current.y) * 0.24;
-
-      if (ringRef.current) {
-        ringRef.current.style.transform = `translate3d(${ringPos.current.x}px, ${ringPos.current.y}px, 0) translate(-50%, -50%)`;
-      }
-
-      rafId.current = requestAnimationFrame(render);
-    };
-
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    window.addEventListener("mouseenter", () => {
-      if (dotRef.current) dotRef.current.style.opacity = "1";
-      if (ringRef.current) ringRef.current.style.opacity = "1";
-    });
-    window.addEventListener("mouseleave", hideCursor);
-    window.addEventListener("blur", hideCursor);
-    window.addEventListener("pointerdown", handlePointerDown, { passive: true });
-    window.addEventListener("pointerup", handlePointerUp, { passive: true });
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    document.addEventListener("mouseover", handleMouseOver, { passive: true });
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-    motionQuery.addEventListener("change", handleMotionChange);
-
-    if (!prefersReducedMotion) {
-      rafId.current = requestAnimationFrame(render);
+    try {
+      syncCapability();
+      window.addEventListener("pointermove", handlePointerMove, { passive: true });
+      document.documentElement.addEventListener(
+        "pointerenter",
+        handlePointerEnter,
+        { passive: true }
+      );
+      document.documentElement.addEventListener(
+        "pointerleave",
+        handlePointerLeave,
+        { passive: true }
+      );
+      window.addEventListener("pointerdown", handlePointerDown, {
+        passive: true,
+      });
+      window.addEventListener("pointerup", handlePointerUp, { passive: true });
+      window.addEventListener("pointercancel", handlePointerCancel, {
+        passive: true,
+      });
+      window.addEventListener("blur", handleBlur);
+      window.addEventListener("scroll", handleScroll, { passive: true });
+      document.addEventListener("pointerover", handlePointerOver, {
+        passive: true,
+      });
+      document.addEventListener("copy", handleCopy);
+      document.addEventListener("visibilitychange", handleVisibilityChange);
+      fineQuery.addEventListener("change", syncCapability);
+      motionQuery.addEventListener("change", syncCapability);
+    } catch {
+      setBodyActive(false);
+      return undefined;
     }
 
     return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseleave", hideCursor);
-      window.removeEventListener("blur", hideCursor);
+      if (copyCheckTimer) clearTimeout(copyCheckTimer);
+      window.removeEventListener("pointermove", handlePointerMove);
+      document.documentElement.removeEventListener(
+        "pointerenter",
+        handlePointerEnter
+      );
+      document.documentElement.removeEventListener(
+        "pointerleave",
+        handlePointerLeave
+      );
       window.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerCancel);
+      window.removeEventListener("blur", handleBlur);
       window.removeEventListener("scroll", handleScroll);
-      document.removeEventListener("mouseover", handleMouseOver);
+      document.removeEventListener("pointerover", handlePointerOver);
+      document.removeEventListener("copy", handleCopy);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
-      motionQuery.removeEventListener("change", handleMotionChange);
-      applyCursorColor(null);
-      applyCursorSize(null);
-      delete document.body.dataset.cursorState;
-      delete document.body.dataset.cursorPressed;
-      document.body.classList.remove("custom-cursor-active");
-      if (rafId.current) cancelAnimationFrame(rafId.current);
+      fineQuery.removeEventListener("change", syncCapability);
+      motionQuery.removeEventListener("change", syncCapability);
+      setBodyActive(false);
+      cursorEl.style.transform = "";
+      cursorEl.style.opacity = "0";
     };
   }, []);
 
   return (
-    <>
-      <div ref={dotRef} className="custom-cursor-dot" aria-hidden="true" />
-      <div ref={ringRef} className="custom-cursor-ring" aria-hidden="true">
-        <div className="custom-cursor-ring-visual" />
-        <span className="custom-cursor-label">VIEW</span>
-
-        {/* External Link Arrow (↗) */}
-        <svg
-          className="cursor-icon cursor-icon-external"
-          width="13"
-          height="13"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.1"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <line x1="7" y1="17" x2="17" y2="7" />
-          <polyline points="7 7 17 7 17 17" />
-        </svg>
-
-        {/* Inspect Magnifying Glass */}
-        <svg
-          className="cursor-icon cursor-icon-inspect"
-          width="15"
-          height="15"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <circle cx="11" cy="11" r="7" />
-          <line x1="21" y1="21" x2="16.65" y2="16.65" />
-        </svg>
-
-        {/* Drag Bidirectional Horizontal Arrow */}
-        <svg
-          className="cursor-icon cursor-icon-drag"
-          width="15"
-          height="15"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <polyline points="7 8 3 12 7 16" />
-          <polyline points="17 8 21 12 17 16" />
-          <line x1="3" y1="12" x2="21" y2="12" />
-        </svg>
-
-        {/* Copy Icon */}
-        <svg
-          className="cursor-icon cursor-icon-copy"
-          width="13"
-          height="13"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-        </svg>
-
-        {/* Copied Checkmark */}
-        <svg
-          className="cursor-icon cursor-icon-copied"
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <polyline points="20 6 9 17 4 12" />
-        </svg>
-
-        {/* Back to Top Arrow (↑) */}
-        <svg
-          className="cursor-icon cursor-icon-up"
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.1"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <line x1="12" y1="19" x2="12" y2="5" />
-          <polyline points="5 12 12 5 19 12" />
-        </svg>
-      </div>
-    </>
+    <div ref={cursorRef} className="custom-cursor" aria-hidden="true">
+      <div ref={rippleRef} className="custom-cursor-ripple" />
+      <svg
+        className="custom-cursor-arrow"
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+      >
+        <path
+          d="M1 1 L1 18.5 L5.8 14.1 L9.6 21.5 L12.2 20.1 L8.4 12.8 L15.2 12.8 Z"
+          className="custom-cursor-arrow-shape"
+        />
+      </svg>
+      <span ref={labelRef} className="custom-cursor-tag" />
+    </div>
   );
 }

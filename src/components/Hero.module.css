@@ -122,6 +122,10 @@
   width: 100%;
 }
 
+.titleParallax {
+  width: 100%;
+}
+
 .heroTitle {
   font-family: 'Archivo Black', 'Syne', sans-serif;
   font-size: clamp(2.85rem, 6.6vw, 6rem);
@@ -139,6 +143,17 @@
 }
 
 .titleLine {
+  display: block;
+}
+
+.titleMask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+  margin-bottom: -0.04em;
+}
+
+.titleText {
   display: block;
 }
 

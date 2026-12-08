@@ -7,95 +7,349 @@ import styles from "./Hero.module.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function Hero({ theme, toggleTheme }) {
+export default function Hero({ theme, toggleTheme, revealActive = true }) {
   const { scrollTo } = useSmoothScroll();
   const heroRef = useRef(null);
-  const titleWrapperRef = useRef(null);
+  const heroScaleRef = useRef(null);
+  const topRowRef = useRef(null);
+  const titleScrollRef = useRef(null);
+  const titleParallaxRef = useRef(null);
   const bottomRowRef = useRef(null);
+  const bottomEntranceRef = useRef(null);
   const spotlightRef = useRef(null);
+  const hasPlayedRevealRef = useRef(false);
 
-  // Smooth mouse parallax via RAF + lerp (zero React re-renders)
+  // Demand-driven, delta-time mouse parallax (isolated on inner wrapper; suspended offscreen/idle)
   useEffect(() => {
-    const isFinePointer = window.matchMedia("(pointer: fine)").matches;
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!isFinePointer || prefersReducedMotion) return;
+    const heroEl = heroRef.current;
+    if (!heroEl) return undefined;
+
+    const PARALLAX_RESPONSIVENESS = 3.4; // Matches ~0.055 per frame at 60Hz
+    const SETTLE_EPSILON = 0.002;
+    const MAX_DELTA_SEC = 0.05;
+
+    const fineQuery = window.matchMedia("(pointer: fine)");
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    let isFinePointer = fineQuery.matches;
+    let prefersReducedMotion = motionQuery.matches;
+    let isHeroVisible = true;
+    let isTouchSuppressed = false;
+
+    let halfWidth = window.innerWidth / 2 || 1;
+    let halfHeight = window.innerHeight / 2 || 1;
 
     let mouseTargetX = 0;
     let mouseTargetY = 0;
     let currentX = 0;
     let currentY = 0;
     let rafId = null;
+    let lastFrameTime = 0;
 
-    const handleMouseMove = (e) => {
-      const halfWidth = window.innerWidth / 2;
-      const halfHeight = window.innerHeight / 2;
-      mouseTargetX = (e.clientX - halfWidth) / halfWidth;
-      mouseTargetY = (e.clientY - halfHeight) / halfHeight;
+    const applyTransforms = (x, y) => {
+      if (titleParallaxRef.current) {
+        titleParallaxRef.current.style.transform = `translate3d(${(x * 14).toFixed(2)}px, ${(y * 10).toFixed(2)}px, 0)`;
+      }
+      if (spotlightRef.current) {
+        spotlightRef.current.style.transform = `translate(calc(-50% + ${(x * 45).toFixed(2)}px), calc(-50% + ${(y * 35).toFixed(2)}px))`;
+      }
     };
 
-    const render = () => {
-      // Smooth lerp interpolation
-      currentX += (mouseTargetX - currentX) * 0.055;
-      currentY += (mouseTargetY - currentY) * 0.055;
-
-      // Layer 1: Title subtle counter-tilt and displacement
-      if (titleWrapperRef.current) {
-        titleWrapperRef.current.style.transform = `translate3d(${(currentX * 14).toFixed(2)}px, ${(currentY * 10).toFixed(2)}px, 0)`;
+    const resetTransformsImmediate = () => {
+      mouseTargetX = 0;
+      mouseTargetY = 0;
+      currentX = 0;
+      currentY = 0;
+      if (titleParallaxRef.current) {
+        titleParallaxRef.current.style.transform = "";
       }
-
-      // Layer 2: Ambient spotlight tracking
       if (spotlightRef.current) {
-        spotlightRef.current.style.transform = `translate(calc(-50% + ${(currentX * 45).toFixed(2)}px), calc(-50% + ${(currentY * 35).toFixed(2)}px))`;
+        spotlightRef.current.style.transform = "";
       }
+    };
+
+    const isSuspended = () =>
+      !isHeroVisible ||
+      !isFinePointer ||
+      prefersReducedMotion ||
+      isTouchSuppressed ||
+      document.hidden;
+
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
+    const render = (now) => {
+      if (isSuspended()) {
+        rafId = null;
+        return;
+      }
+
+      const dt = Math.min(
+        MAX_DELTA_SEC,
+        Math.max(0.001, (now - lastFrameTime) / 1000)
+      );
+      lastFrameTime = now;
+
+      const dx = mouseTargetX - currentX;
+      const dy = mouseTargetY - currentY;
+
+      if (Math.abs(dx) <= SETTLE_EPSILON && Math.abs(dy) <= SETTLE_EPSILON) {
+        currentX = mouseTargetX;
+        currentY = mouseTargetY;
+        applyTransforms(currentX, currentY);
+        rafId = null;
+        return;
+      }
+
+      const alpha = 1 - Math.exp(-dt * PARALLAX_RESPONSIVENESS);
+      currentX += dx * alpha;
+      currentY += dy * alpha;
+      applyTransforms(currentX, currentY);
 
       rafId = requestAnimationFrame(render);
     };
 
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    rafId = requestAnimationFrame(render);
+    const startLoop = () => {
+      if (rafId || isSuspended()) return;
+      lastFrameTime = performance.now();
+      rafId = requestAnimationFrame(render);
+    };
+
+    const handlePointerMove = (e) => {
+      if (e.pointerType === "touch") {
+        if (!isTouchSuppressed) {
+          isTouchSuppressed = true;
+          stopLoop();
+          resetTransformsImmediate();
+        }
+        return;
+      }
+      if (isTouchSuppressed) {
+        isTouchSuppressed = false;
+      }
+      if (isSuspended()) return;
+
+      mouseTargetX = Math.max(-1, Math.min(1, (e.clientX - halfWidth) / halfWidth));
+      mouseTargetY = Math.max(-1, Math.min(1, (e.clientY - halfHeight) / halfHeight));
+      startLoop();
+    };
+
+    const relaxToCenter = () => {
+      mouseTargetX = 0;
+      mouseTargetY = 0;
+      if (!isSuspended()) {
+        startLoop();
+      }
+    };
+
+    const handleResize = () => {
+      halfWidth = window.innerWidth / 2 || 1;
+      halfHeight = window.innerHeight / 2 || 1;
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        stopLoop();
+        mouseTargetX = 0;
+        mouseTargetY = 0;
+      }
+    };
+
+    const handleMotionChange = (e) => {
+      prefersReducedMotion = e.matches;
+      if (prefersReducedMotion) {
+        stopLoop();
+        resetTransformsImmediate();
+      }
+    };
+
+    const handleFinePointerChange = (e) => {
+      isFinePointer = e.matches;
+      if (!isFinePointer) {
+        stopLoop();
+        resetTransformsImmediate();
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isHeroVisible = entry.isIntersecting;
+        if (!isHeroVisible) {
+          stopLoop();
+          mouseTargetX = 0;
+          mouseTargetY = 0;
+        } else if (
+          (Math.abs(currentX) > SETTLE_EPSILON ||
+            Math.abs(currentY) > SETTLE_EPSILON) &&
+          !isSuspended()
+        ) {
+          // Smoothly settle back to neutral when Hero re-enters viewport
+          startLoop();
+        }
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(heroEl);
+
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    heroEl.addEventListener("pointerleave", relaxToCenter, { passive: true });
+    window.addEventListener("blur", relaxToCenter);
+    window.addEventListener("resize", handleResize, { passive: true });
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    motionQuery.addEventListener("change", handleMotionChange);
+    fineQuery.addEventListener("change", handleFinePointerChange);
 
     return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      if (rafId) cancelAnimationFrame(rafId);
+      stopLoop();
+      observer.disconnect();
+      window.removeEventListener("pointermove", handlePointerMove);
+      heroEl.removeEventListener("pointerleave", relaxToCenter);
+      window.removeEventListener("blur", relaxToCenter);
+      window.removeEventListener("resize", handleResize);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      motionQuery.removeEventListener("change", handleMotionChange);
+      fineQuery.removeEventListener("change", handleFinePointerChange);
+      resetTransformsImmediate();
     };
   }, []);
 
-  // GSAP ScrollTrigger continuous scroll scrub
+  // GSAP ScrollTrigger continuous scroll scrub (owns outer scroll wrapper exclusively)
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReducedMotion || !heroRef.current) return;
+    const heroEl = heroRef.current;
+    if (!heroEl) return undefined;
+
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let ctx = null;
+
+    const setupScrollAnimations = () => {
+      ctx?.revert();
+      ctx = null;
+      if (motionQuery.matches || !heroRef.current) return;
+
+      ctx = gsap.context(() => {
+        // Parallax scroll on Title outer wrapper: moves down, scales slightly down, fades out
+        gsap.to(titleScrollRef.current, {
+          y: 120,
+          scale: 0.92,
+          opacity: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: 1,
+          },
+        });
+
+        // Bottom Row fades out faster on scroll
+        gsap.to(bottomRowRef.current, {
+          y: 50,
+          opacity: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: "top top",
+            end: "45% top",
+            scrub: 0.8,
+          },
+        });
+      }, heroRef);
+    };
+
+    setupScrollAnimations();
+    motionQuery.addEventListener("change", setupScrollAnimations);
+
+    return () => {
+      motionQuery.removeEventListener("change", setupScrollAnimations);
+      ctx?.revert();
+    };
+  }, []);
+
+  // Phase 5 — Synchronized Hero masked text reveal & subtle scale (1.035 -> 1)
+  useEffect(() => {
+    const heroEl = heroRef.current;
+    if (!heroEl) return undefined;
+
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    if (motionQuery.matches) {
+      hasPlayedRevealRef.current = true;
+      const texts = heroEl.querySelectorAll(`.${styles.titleText}`);
+      gsap.set(texts, { yPercent: 0 });
+      if (heroScaleRef.current) gsap.set(heroScaleRef.current, { scale: 1 });
+      if (topRowRef.current) gsap.set(topRowRef.current, { opacity: 1, y: 0 });
+      if (bottomEntranceRef.current)
+        gsap.set(bottomEntranceRef.current, { opacity: 1, y: 0 });
+      return undefined;
+    }
+
+    if (hasPlayedRevealRef.current) return undefined;
 
     const ctx = gsap.context(() => {
-      // Parallax scroll on Title: moves down, scales slightly down, fades out
-      gsap.to(titleWrapperRef.current, {
-        y: 120,
-        scale: 0.92,
-        opacity: 0,
-        ease: "none",
-        scrollTrigger: {
-          trigger: heroRef.current,
-          start: "top top",
-          end: "bottom top",
-          scrub: 1,
+      const texts = heroEl.querySelectorAll(`.${styles.titleText}`);
+
+      if (!revealActive) {
+        gsap.set(texts, { yPercent: 105 });
+        if (heroScaleRef.current) gsap.set(heroScaleRef.current, { scale: 1.035 });
+        if (topRowRef.current) gsap.set(topRowRef.current, { opacity: 0, y: 12 });
+        if (bottomEntranceRef.current) {
+          gsap.set(bottomEntranceRef.current, { opacity: 0, y: 14 });
+        }
+        return;
+      }
+
+      const tl = gsap.timeline({
+        onComplete: () => {
+          hasPlayedRevealRef.current = true;
         },
       });
 
-      // Bottom Row fades out faster on scroll
-      gsap.to(bottomRowRef.current, {
-        y: 50,
-        opacity: 0,
-        ease: "none",
-        scrollTrigger: {
-          trigger: heroRef.current,
-          start: "top top",
-          end: "45% top",
-          scrub: 0.8,
+      if (heroScaleRef.current) {
+        tl.fromTo(
+          heroScaleRef.current,
+          { scale: 1.035 },
+          { scale: 1, duration: 0.72, ease: "power2.out" },
+          0
+        );
+      }
+
+      tl.fromTo(
+        texts,
+        { yPercent: 105 },
+        {
+          yPercent: 0,
+          duration: 0.68,
+          stagger: 0.1,
+          ease: "power3.out",
         },
-      });
+        0
+      );
+
+      if (topRowRef.current) {
+        tl.fromTo(
+          topRowRef.current,
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, duration: 0.52, ease: "power2.out" },
+          0.12
+        );
+      }
+
+      if (bottomEntranceRef.current) {
+        tl.fromTo(
+          bottomEntranceRef.current,
+          { opacity: 0, y: 14 },
+          { opacity: 1, y: 0, duration: 0.52, ease: "power2.out" },
+          0.24
+        );
+      }
     }, heroRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [revealActive]);
 
   const handleScrollToNext = () => {
     scrollTo("#about", { offset: 0 });
@@ -111,9 +365,9 @@ export default function Hero({ theme, toggleTheme }) {
       {/* Background subtle radial spotlight with mouse drift */}
       <div ref={spotlightRef} className={styles.ambientSpotlight} aria-hidden="true" />
 
-      <div className={styles.heroContainer}>
+      <div ref={heroScaleRef} className={styles.heroContainer}>
         {/* Top Canvas Bar: Jatin Kumar (Left) & Controls (Right) */}
-        <div className={styles.heroTopRow}>
+        <div ref={topRowRef} className={styles.heroTopRow}>
           <a
             href="#hero"
             onClick={handleScrollToHero}
@@ -172,47 +426,59 @@ export default function Hero({ theme, toggleTheme }) {
           </div>
         </div>
 
-        {/* Main Title Left-Aligned with Layered Parallax */}
+        {/* Main Title Left-Aligned with Layered Parallax (Scroll outer, Parallax inner) */}
         <div className={styles.titleArea}>
-          <div ref={titleWrapperRef} className={styles.titleWrapper}>
-            <h1 className={styles.heroTitle}>
-              <span className={styles.titleLine}>FULL-STACK</span>
-              <span className={styles.titleLine}>DEVELOPER</span>
-            </h1>
+          <div ref={titleScrollRef} className={styles.titleWrapper}>
+            <div ref={titleParallaxRef} className={styles.titleParallax}>
+              <h1 className={styles.heroTitle}>
+                <span className={styles.titleMask}>
+                  <span className={`${styles.titleLine} ${styles.titleText}`}>
+                    FULL-STACK
+                  </span>
+                </span>
+                <span className={styles.titleMask}>
+                  <span className={`${styles.titleLine} ${styles.titleText}`}>
+                    DEVELOPER
+                  </span>
+                </span>
+              </h1>
+            </div>
           </div>
         </div>
 
         {/* Bottom Controls Row: Scroll Down Badge (Left) & Open To Work (Right) */}
         <div ref={bottomRowRef} className={styles.heroBottomRow}>
-          {/* Bottom Left: Circular Rotating "SCROLL DOWN" Stamp */}
-          <button
-            onClick={handleScrollToNext}
-            className={styles.scrollBadgeBtn}
-            aria-label="Scroll down to content"
-          >
-            <svg viewBox="0 0 100 100" className={styles.scrollSvg}>
-              <defs>
-                <path
-                  id="scrollTextPath"
-                  d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0"
-                />
-              </defs>
-              <text className={styles.scrollSvgText}>
-                <textPath xlinkHref="#scrollTextPath" startOffset="0%">
-                  SCROLL DOWN ✱ SCROLL DOWN ✱
-                </textPath>
-              </text>
-            </svg>
-            <div className={styles.centerAsterisk}>✱</div>
-          </button>
+          <div ref={bottomEntranceRef} className={styles.heroBottomRow} style={{ paddingTop: 0 }}>
+            {/* Bottom Left: Circular Rotating "SCROLL DOWN" Stamp */}
+            <button
+              onClick={handleScrollToNext}
+              className={styles.scrollBadgeBtn}
+              aria-label="Scroll down to content"
+            >
+              <svg viewBox="0 0 100 100" className={styles.scrollSvg}>
+                <defs>
+                  <path
+                    id="scrollTextPath"
+                    d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0"
+                  />
+                </defs>
+                <text className={styles.scrollSvgText}>
+                  <textPath xlinkHref="#scrollTextPath" startOffset="0%">
+                    SCROLL DOWN ✱ SCROLL DOWN ✱
+                  </textPath>
+                </text>
+              </svg>
+              <div className={styles.centerAsterisk}>✱</div>
+            </button>
 
-          {/* Bottom Right: Open To Work & Location */}
-          <div className={styles.openToWorkBox}>
-            <div className={styles.openToWorkHeader}>
-              <span className={styles.openToWorkText}>OPEN TO WORK</span>
-              <span className={styles.sparkleIcon}>✱</span>
+            {/* Bottom Right: Open To Work & Location */}
+            <div className={styles.openToWorkBox}>
+              <div className={styles.openToWorkHeader}>
+                <span className={styles.openToWorkText}>OPEN TO WORK</span>
+                <span className={styles.sparkleIcon}>✱</span>
+              </div>
+              <span className={styles.locationSubtext}>Based in {personalInfo.location}</span>
             </div>
-            <span className={styles.locationSubtext}>Based in {personalInfo.location}</span>
           </div>
         </div>
       </div>

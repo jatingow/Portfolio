@@ -1,5 +1,7 @@
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import "./styles/globals.css";
 
 import { SmoothScrollProvider } from "./context/SmoothScrollContext";
@@ -13,27 +15,176 @@ import Experience from "./components/Experience";
 import Certifications from "./components/Certifications";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
-import LoadingScreen from "./components/LoadingScreen";
+import HyperspaceLoader from "./components/HyperspaceLoader";
 import MorphingPillNav from "./components/MorphingPillNav";
 import LiveDemoModal from "./components/LiveDemoModal";
 import ResumeModal from "./components/ResumeModal";
 
+gsap.registerPlugin(ScrollTrigger);
+
+const THEME_STORAGE_KEY = "portfolio_theme_preference_v1";
+const INTRO_SESSION_KEY = "portfolio_hyperspace_intro_v2";
+
+function readInitialThemePreference() {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === "light" || saved === "dark" || saved === "system") {
+      return saved;
+    }
+  } catch {
+    // Storage unavailable
+  }
+  return "system";
+}
+
+function getSystemPrefersDark() {
+  if (typeof window === "undefined" || !window.matchMedia) return true;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+function shouldShowIntroOnMount() {
+  if (typeof window === "undefined") return false;
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    return false;
+  }
+  try {
+    return sessionStorage.getItem(INTRO_SESSION_KEY) !== "1";
+  } catch {
+    return true;
+  }
+}
+
 export default function App() {
-  const [isLoading, setIsLoading] = useState(true);
-  const [isFocusing, setIsFocusing] = useState(false);
-  const [theme, setTheme] = useState("dark");
+  const [showIntro] = useState(shouldShowIntroOnMount);
+  const [isLoading, setIsLoading] = useState(showIntro);
+  const [isRevealActive, setIsRevealActive] = useState(!showIntro);
+  const introCompletedRef = useRef(!showIntro);
+
+  const [themePreference, setThemePreferenceState] = useState(
+    readInitialThemePreference
+  );
+  const [systemPrefersDark, setSystemPrefersDark] = useState(
+    getSystemPrefersDark
+  );
+
+  const resolvedTheme =
+    themePreference === "system"
+      ? systemPrefersDark
+        ? "dark"
+        : "light"
+      : themePreference;
 
   // Modal States
   const [liveDemoProject, setLiveDemoProject] = useState(null);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
 
-  // Persist theme to <html data-theme>
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-  }, [theme]);
+  const themeTransitionTimerRef = useRef(null);
+  const mainRef = useRef(null);
+  const footerWrapRef = useRef(null);
 
-  const toggleTheme = () =>
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  // Listen to OS colour scheme changes
+  useEffect(() => {
+    const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
+    if (!mq) return undefined;
+    const handleChange = (e) => setSystemPrefersDark(e.matches);
+    mq.addEventListener("change", handleChange);
+    return () => mq.removeEventListener("change", handleChange);
+  }, []);
+
+  // Sync resolved theme to <html>, color-scheme, and meta[name="theme-color"]
+  useEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute("data-theme", resolvedTheme);
+    root.style.colorScheme = resolvedTheme;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute(
+        "content",
+        resolvedTheme === "light" ? "#f8fafc" : "#09090b"
+      );
+    }
+  }, [resolvedTheme]);
+
+  // Apply restrained color-only transition only on explicit user theme changes
+  const setThemePreference = useCallback((nextPref) => {
+    if (nextPref !== "light" && nextPref !== "dark" && nextPref !== "system") {
+      return;
+    }
+
+    const reducedMotion = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (!reducedMotion) {
+      document.documentElement.classList.add("theme-transitioning");
+      if (themeTransitionTimerRef.current) {
+        clearTimeout(themeTransitionTimerRef.current);
+      }
+      themeTransitionTimerRef.current = setTimeout(() => {
+        document.documentElement.classList.remove("theme-transitioning");
+        themeTransitionTimerRef.current = null;
+      }, 240);
+    }
+
+    setThemePreferenceState(nextPref);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, nextPref);
+    } catch {
+      // Storage unavailable
+    }
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setThemePreference(resolvedTheme === "dark" ? "light" : "dark");
+  }, [resolvedTheme, setThemePreference]);
+
+  // Set inert on obscured page content while full-screen loading overlay is active
+  useEffect(() => {
+    if (mainRef.current) mainRef.current.inert = isLoading;
+    if (footerWrapRef.current) footerWrapRef.current.inert = isLoading;
+  }, [isLoading]);
+
+  // Refresh ScrollTrigger once after essential fonts finish loading
+  useEffect(() => {
+    let active = true;
+    document.fonts?.ready?.then(() => {
+      if (active) {
+        ScrollTrigger.refresh();
+      }
+    });
+    return () => {
+      active = false;
+      if (themeTransitionTimerRef.current) {
+        clearTimeout(themeTransitionTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleRevealStart = useCallback(() => {
+    setIsRevealActive(true);
+  }, []);
+
+  const handleIntroComplete = useCallback(() => {
+    if (introCompletedRef.current) return;
+    introCompletedRef.current = true;
+    try {
+      sessionStorage.setItem(INTRO_SESSION_KEY, "1");
+    } catch {
+      // Storage unavailable
+    }
+    document.body.style.overflow = "";
+    setIsRevealActive(true);
+    setIsLoading(false);
+  }, []);
+
+  // Independent parent-level 3s watchdog fail-safe
+  useEffect(() => {
+    if (!isLoading) return undefined;
+    const watchdog = setTimeout(() => {
+      handleIntroComplete();
+    }, 3000);
+    return () => clearTimeout(watchdog);
+  }, [isLoading, handleIntroComplete]);
 
   return (
     <SmoothScrollProvider isLoading={isLoading}>
@@ -45,11 +196,11 @@ export default function App() {
         />
       </Helmet>
 
-      {/* Initial load screen with MagicRings */}
+      {/* First-visit Canvas 2D hyperspace intro */}
       {isLoading && (
-        <LoadingScreen
-          onFocusStart={() => setIsFocusing(true)}
-          onComplete={() => setIsLoading(false)}
+        <HyperspaceLoader
+          onRevealStart={handleRevealStart}
+          onComplete={handleIntroComplete}
         />
       )}
 
@@ -63,13 +214,18 @@ export default function App() {
       <AwwwardsBadge />
 
       {/* Scroll-Responsive Morphing Pill Navigation */}
-      <MorphingPillNav theme={theme} />
+      <MorphingPillNav
+        theme={resolvedTheme}
+        themePreference={themePreference}
+        onThemePreferenceChange={setThemePreference}
+      />
 
-      <main className={isFocusing ? "hero-focus-in" : "hero-defocused"}>
+      <main ref={mainRef}>
         {/* Full-Screen continuous Hero canvas with integrated brand and controls */}
         <Hero
-          theme={theme}
+          theme={resolvedTheme}
           toggleTheme={toggleTheme}
+          revealActive={isRevealActive}
         />
         <About />
         <Projects onOpenLiveDemo={(project) => setLiveDemoProject(project)} />
@@ -79,7 +235,9 @@ export default function App() {
         <Contact />
       </main>
 
-      <Footer />
+      <div ref={footerWrapRef}>
+        <Footer />
+      </div>
 
       {/* Live Demo Device-Frame Modal */}
       <LiveDemoModal

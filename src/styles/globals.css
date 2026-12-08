@@ -1,11 +1,13 @@
 /* ── Ewan Kerboas Inspired Design System ── */
 :root {
-  --font-display: 'Roboto', sans-serif;
+  color-scheme: dark;
+
+  --font-display: 'Bricolage Grotesque', 'Syne', sans-serif;
   --font-mono: 'Roboto Mono', monospace;
-  --font-body: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-tangerine: 'Tangerine', cursive;
   --font-bricolage: 'Bricolage Grotesque', sans-serif;
-  --font-jakarta: 'Plus Jakarta Sans', sans-serif;
+  --font-jakarta: 'Manrope', sans-serif;
   --font-manrope: 'Manrope', sans-serif;
 
   /* Color Palette */
@@ -14,16 +16,24 @@
   --bg-card: rgba(18, 18, 23, 0.7);
   --bg-card-hover: rgba(26, 26, 34, 0.85);
   --bg-surface: #121217;
+  --bg-elevated: #18181f;
   --bg-pill: rgba(255, 255, 255, 0.06);
 
   --tx: #f4f4f5;
+  --tx-secondary: #d4d4d8;
   --tx-muted: #8e8e9f;
   --tx-dim: #52525b;
 
   --accent-cyan: #38bdf8;
+  --accent-foreground: #09090b;
   --accent-glow: rgba(56, 189, 248, 0.15);
   --accent-purple: #818cf8;
   --accent-emerald: #10b981;
+
+  --interactive-hover: rgba(255, 255, 255, 0.08);
+  --focus-ring: #38bdf8;
+  --modal-bg: #121217;
+  --overlay-bg: rgba(5, 5, 7, 0.78);
 
   /* Platform Accents & Gradients */
   --platform-leetcode: #ffa116;
@@ -37,6 +47,7 @@
   --platform-combined-text-gradient: linear-gradient(90deg, #a6feff 0%, #38bdf8 100%);
 
   --border: rgba(255, 255, 255, 0.08);
+  --divider: rgba(255, 255, 255, 0.08);
   --border-hover: rgba(255, 255, 255, 0.22);
   --border-cyan: rgba(56, 189, 248, 0.35);
 
@@ -49,27 +60,38 @@
 }
 
 [data-theme="light"] {
+  color-scheme: light;
+
   --bg: #f8fafc;
   --bg-deep: #f1f5f9;
   --bg-card: rgba(255, 255, 255, 0.85);
   --bg-card-hover: rgba(255, 255, 255, 0.98);
   --bg-surface: #ffffff;
+  --bg-elevated: #f1f5f9;
   --bg-pill: rgba(0, 0, 0, 0.05);
 
   --tx: #09090b;
-  --tx-muted: #64748b;
-  --tx-dim: #94a3b8;
+  --tx-secondary: #334155;
+  --tx-muted: #475569;
+  --tx-dim: #64748b;
 
   --accent-cyan: #0284c7;
+  --accent-foreground: #ffffff;
   --accent-glow: rgba(2, 132, 199, 0.12);
   --accent-purple: #6366f1;
   --accent-emerald: #059669;
+
+  --interactive-hover: rgba(0, 0, 0, 0.05);
+  --focus-ring: #0284c7;
+  --modal-bg: #ffffff;
+  --overlay-bg: rgba(15, 23, 42, 0.55);
 
   --platform-leetcode-text-gradient: linear-gradient(90deg, #d97706 0%, #c2410c 100%);
   --platform-gfg-text-gradient: linear-gradient(90deg, #15803d 0%, #166534 100%);
   --platform-combined-text-gradient: linear-gradient(90deg, #0284c7 0%, #0369a1 100%);
 
   --border: rgba(0, 0, 0, 0.08);
+  --divider: rgba(0, 0, 0, 0.08);
   --border-hover: rgba(0, 0, 0, 0.22);
   --border-cyan: rgba(2, 132, 199, 0.35);
 }
@@ -116,8 +138,37 @@ body {
   overflow-x: hidden;
   position: relative;
   min-height: 100vh;
-  transition: background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1), color 0.4s ease;
   line-height: 1.6;
+}
+
+/* Restrained color-only transition only when user explicitly switches theme */
+html.theme-transitioning body,
+html.theme-transitioning section,
+html.theme-transitioning header,
+html.theme-transitioning footer,
+html.theme-transitioning nav,
+html.theme-transitioning a,
+html.theme-transitioning button,
+html.theme-transitioning svg {
+  transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    fill 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    stroke 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  html.theme-transitioning body,
+  html.theme-transitioning section,
+  html.theme-transitioning header,
+  html.theme-transitioning footer,
+  html.theme-transitioning nav,
+  html.theme-transitioning a,
+  html.theme-transitioning button,
+  html.theme-transitioning svg {
+    transition: none;
+  }
 }
 
 /* Background Subtle Grid & Ambient Lighting */
@@ -125,7 +176,7 @@ body::before {
   content: "";
   position: fixed;
   inset: 0;
-  background-image: 
+  background-image:
     radial-gradient(ellipse 90% 60% at 50% -15%, rgba(56, 189, 248, 0.12), transparent 70%),
     radial-gradient(ellipse 60% 40% at 85% 60%, rgba(129, 140, 248, 0.07), transparent 70%),
     radial-gradient(ellipse 50% 50% at 15% 80%, rgba(16, 185, 129, 0.05), transparent 70%);
@@ -152,7 +203,8 @@ body::before {
 a {
   text-decoration: none;
   color: inherit;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 button {
@@ -172,13 +224,16 @@ button {
 ::-webkit-scrollbar {
   width: 6px;
 }
+
 ::-webkit-scrollbar-track {
   background: var(--bg);
 }
+
 ::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.12);
   border-radius: 999px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: var(--accent-cyan);
 }
@@ -267,6 +322,7 @@ button {
 
 /* ── Hide Default Browser Arrow only when CustomCursor is active on fine pointer ── */
 @media (pointer: fine) {
+
   body.custom-cursor-active,
   body.custom-cursor-active * {
     cursor: none !important;
@@ -277,6 +333,7 @@ button {
   body.custom-cursor-active[data-cursor-state="native"] [contenteditable="true"],
   body.custom-cursor-active[data-cursor-state="native"] pre,
   body.custom-cursor-active[data-cursor-state="native"] code,
+  body.custom-cursor-active[data-cursor-state="native"] [data-cursor="text"],
   body.custom-cursor-active[data-cursor-state="native"] [data-cursor-state="native"] {
     cursor: text !important;
   }
@@ -284,230 +341,177 @@ button {
   body.custom-cursor-active[data-cursor-state="native"] select {
     cursor: pointer !important;
   }
+
+  body.custom-cursor-active[data-cursor-state="native"] [draggable="true"],
+  body.custom-cursor-active[data-cursor-state="native"] [data-cursor="drag"],
+  body.custom-cursor-active[data-cursor-state="native"] [data-cursor-state="drag"],
+  body.custom-cursor-active[data-cursor-state="native"] [data-cursor-state="grab"] {
+    cursor: grab !important;
+  }
 }
 
-/* Custom Cursor: Precision Dot & Trailing Ring */
-.custom-cursor-dot {
+/* ── Minimalist Adaptive OS-Style Arrow Cursor ── */
+.custom-cursor {
   position: fixed;
   top: 0;
   left: 0;
-  width: 5px;
-  height: 5px;
-  background-color: var(--cursor-color, #ffffff);
-  border-radius: 50%;
   pointer-events: none;
   z-index: 99999;
-  box-shadow: 0 0 6px color-mix(in srgb, var(--cursor-color, #ffffff) 45%, transparent);
   opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+.custom-cursor-arrow {
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin-left: -1px;
+  margin-top: -1px;
+  transform-origin: 1px 1px;
+  transform: scale(1) rotate(0deg);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.custom-cursor-arrow-shape {
+  fill: #f4f4f5;
+  stroke: #09090b;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  transition: fill 0.18s ease, stroke 0.18s ease;
+}
+
+[data-theme="light"] .custom-cursor-arrow-shape {
+  fill: #09090b;
+  stroke: #ffffff;
+}
+
+/* Subtle interactive scale + tilt */
+body[data-cursor-state="interactive"] .custom-cursor-arrow,
+body[data-cursor-state="view"] .custom-cursor-arrow,
+body[data-cursor-state="open"] .custom-cursor-arrow,
+body[data-cursor-state="copy"] .custom-cursor-arrow,
+body[data-cursor-state="copied"] .custom-cursor-arrow {
+  transform: scale(1.15) rotate(-5deg);
+}
+
+/* Press compression */
+body[data-cursor-pressed="true"] .custom-cursor-arrow {
+  transform: scale(0.85) rotate(0deg) !important;
+}
+
+/* Contextual label beside arrow */
+.custom-cursor-tag {
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background-color: #f4f4f5;
+  color: #09090b;
+  border: 1px solid rgba(9, 9, 11, 0.16);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(3px) scale(0.92);
   transition: opacity 0.16s ease,
-              scale 0.16s ease,
-              background-color 0.18s ease,
-              box-shadow 0.18s ease;
-  will-change: transform;
+    transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease;
 }
 
-[data-theme="light"] .custom-cursor-dot {
-  background-color: var(--cursor-color, #09090b);
-  box-shadow: 0 0 4px color-mix(in srgb, var(--cursor-color, #09090b) 25%, transparent);
+[data-theme="light"] .custom-cursor-tag {
+  background-color: #09090b;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.18);
 }
 
-.custom-cursor-ring {
-  position: fixed;
+body[data-cursor-state="view"] .custom-cursor-tag,
+body[data-cursor-state="open"] .custom-cursor-tag,
+body[data-cursor-state="copy"] .custom-cursor-tag,
+body[data-cursor-state="copied"] .custom-cursor-tag {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Short-lived monochromatic click ripple */
+.custom-cursor-ripple {
+  position: absolute;
   top: 0;
   left: 0;
-  width: var(--cursor-size, 34px);
-  height: var(--cursor-size, 34px);
-  pointer-events: none;
-  z-index: 99998;
-  opacity: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1),
-              height 0.22s cubic-bezier(0.16, 1, 0.3, 1),
-              opacity 0.18s ease;
-  will-change: transform;
-}
-
-.custom-cursor-ring-visual {
-  position: absolute;
-  inset: 0;
-  border: 1px solid color-mix(in srgb, var(--cursor-color, #ffffff) 48%, transparent);
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: transparent;
-  transition: transform 0.1s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.18s ease,
-              background-color 0.18s ease,
-              box-shadow 0.18s ease;
-}
-
-[data-theme="light"] .custom-cursor-ring-visual {
-  border-color: color-mix(in srgb, var(--cursor-color, #09090b) 44%, transparent);
-}
-
-/* Shared icon styling inside ring */
-.cursor-icon {
-  position: absolute;
+  border: 1px solid rgba(244, 244, 245, 0.65);
   opacity: 0;
-  scale: 0.65;
-  color: var(--cursor-color, #ffffff);
+  transform: translate(-50%, -50%) scale(0.2);
   pointer-events: none;
-  transition: opacity 0.15s ease, scale 0.15s ease, color 0.18s ease;
 }
 
-[data-theme="light"] .cursor-icon {
-  color: var(--cursor-color, #09090b);
+[data-theme="light"] .custom-cursor-ripple {
+  border-color: rgba(9, 9, 11, 0.55);
 }
 
-.custom-cursor-label {
-  display: none;
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.16em;
-  font-weight: 700;
-  color: #09090b;
+.custom-cursor-ripple.is-rippling {
+  animation: cursorRipple 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-[data-theme="light"] .custom-cursor-label {
-  color: #ffffff;
+@keyframes cursorRipple {
+  0% {
+    opacity: 0.7;
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.45);
+  }
 }
 
-/* Native text selection state */
-body[data-cursor-state="native"] .custom-cursor-dot,
-body[data-cursor-state="native"] .custom-cursor-ring {
+/* Native text/input/draggable state: hide custom arrow */
+body[data-cursor-state="native"] .custom-cursor {
   opacity: 0 !important;
-}
-
-/* Interactive Link / External / Copy / Copied / Up / Drag states */
-body[data-cursor-state="link"] .custom-cursor-ring,
-body[data-cursor-state="external"] .custom-cursor-ring,
-body[data-cursor-state="copy"] .custom-cursor-ring,
-body[data-cursor-state="copied"] .custom-cursor-ring,
-body[data-cursor-state="up"] .custom-cursor-ring,
-body[data-cursor-state="drag"] .custom-cursor-ring {
-  width: var(--cursor-size, 46px);
-  height: var(--cursor-size, 46px);
-}
-
-body[data-cursor-state="link"] .custom-cursor-ring-visual,
-body[data-cursor-state="external"] .custom-cursor-ring-visual,
-body[data-cursor-state="copy"] .custom-cursor-ring-visual,
-body[data-cursor-state="copied"] .custom-cursor-ring-visual,
-body[data-cursor-state="up"] .custom-cursor-ring-visual,
-body[data-cursor-state="drag"] .custom-cursor-ring-visual {
-  border-color: color-mix(in srgb, var(--cursor-color, #ffffff) 82%, transparent);
-  background: color-mix(in srgb, var(--cursor-color, #ffffff) 6%, transparent);
-}
-
-[data-theme="light"] body[data-cursor-state="link"] .custom-cursor-ring-visual,
-[data-theme="light"] body[data-cursor-state="external"] .custom-cursor-ring-visual,
-[data-theme="light"] body[data-cursor-state="copy"] .custom-cursor-ring-visual,
-[data-theme="light"] body[data-cursor-state="copied"] .custom-cursor-ring-visual,
-[data-theme="light"] body[data-cursor-state="up"] .custom-cursor-ring-visual,
-[data-theme="light"] body[data-cursor-state="drag"] .custom-cursor-ring-visual {
-  border-color: color-mix(in srgb, var(--cursor-color, #09090b) 82%, transparent);
-  background: color-mix(in srgb, var(--cursor-color, #09090b) 5%, transparent);
-}
-
-/* Inspect state (Certificates) */
-body[data-cursor-state="inspect"] .custom-cursor-ring {
-  width: var(--cursor-size, 52px);
-  height: var(--cursor-size, 52px);
-}
-
-body[data-cursor-state="inspect"] .custom-cursor-ring-visual {
-  border-color: color-mix(in srgb, var(--cursor-color, #ffffff) 85%, transparent);
-  background: color-mix(in srgb, var(--cursor-color, #ffffff) 7%, transparent);
-}
-
-[data-theme="light"] body[data-cursor-state="inspect"] .custom-cursor-ring-visual {
-  border-color: color-mix(in srgb, var(--cursor-color, #09090b) 85%, transparent);
-  background: color-mix(in srgb, var(--cursor-color, #09090b) 6%, transparent);
-}
-
-/* Grabbing state */
-body[data-cursor-state="grabbing"] .custom-cursor-ring {
-  width: 34px;
-  height: 34px;
-}
-
-body[data-cursor-state="grabbing"] .custom-cursor-ring-visual {
-  border-color: color-mix(in srgb, var(--cursor-color, #ffffff) 90%, transparent);
-  background: color-mix(in srgb, var(--cursor-color, #ffffff) 9%, transparent);
-}
-
-/* Hide central dot when ring displays an icon */
-body[data-cursor-state="external"] .custom-cursor-dot,
-body[data-cursor-state="inspect"] .custom-cursor-dot,
-body[data-cursor-state="drag"] .custom-cursor-dot,
-body[data-cursor-state="grabbing"] .custom-cursor-dot,
-body[data-cursor-state="copy"] .custom-cursor-dot,
-body[data-cursor-state="copied"] .custom-cursor-dot,
-body[data-cursor-state="up"] .custom-cursor-dot,
-body[data-cursor-state="view"] .custom-cursor-dot {
-  opacity: 0 !important;
-  scale: 0.4;
-}
-
-/* Reveal active state icon */
-body[data-cursor-state="external"] .cursor-icon-external,
-body[data-cursor-state="inspect"] .cursor-icon-inspect,
-body[data-cursor-state="drag"] .cursor-icon-drag,
-body[data-cursor-state="grabbing"] .cursor-icon-drag,
-body[data-cursor-state="copy"] .cursor-icon-copy,
-body[data-cursor-state="copied"] .cursor-icon-copied,
-body[data-cursor-state="up"] .cursor-icon-up {
-  opacity: 1;
-  scale: 1;
-}
-
-/* Project Showcase VIEW state */
-body[data-cursor-state="view"] .custom-cursor-ring {
-  width: 72px;
-  height: 72px;
-}
-
-body[data-cursor-state="view"] .custom-cursor-ring-visual {
-  background: #ffffff;
-  border-color: #ffffff;
-  box-shadow: 0 0 18px rgba(255, 255, 255, 0.22);
-}
-
-body[data-cursor-state="view"] .custom-cursor-label {
-  display: block;
-  position: relative;
-  z-index: 1;
-}
-
-[data-theme="light"] body[data-cursor-state="view"] .custom-cursor-ring-visual {
-  background: #09090b;
-  border-color: #09090b;
-  box-shadow: 0 0 18px rgba(0, 0, 0, 0.16);
-}
-
-/* Subtle Click Contraction (12%) centered cleanly without shifting ring position */
-body[data-cursor-pressed="true"] .custom-cursor-ring-visual {
-  transform: scale(0.88);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .custom-cursor-dot,
-  .custom-cursor-ring,
-  .custom-cursor-ring-visual,
-  .cursor-icon {
+  .custom-cursor,
+  .custom-cursor-arrow,
+  .custom-cursor-arrow-shape,
+  .custom-cursor-tag {
     transition: none !important;
+  }
+
+  .custom-cursor-ripple {
+    display: none;
   }
 }
 
 /* Keyframe animations */
 @keyframes spinSlow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes pulseGlow {
-  0%, 100% { opacity: 0.6; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.05); }
+
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
 }
 
 /* Smooth reveal helper classes */
