@@ -100,7 +100,7 @@ export default function App() {
     if (meta) {
       meta.setAttribute(
         "content",
-        resolvedTheme === "light" ? "#f8fafc" : "#09090b"
+        resolvedTheme === "light" ? "#f8fafc" : "#080808"
       );
     }
   }, [resolvedTheme]);
@@ -225,6 +225,9 @@ export default function App() {
         <Hero
           theme={resolvedTheme}
           toggleTheme={toggleTheme}
+          setThemePreference={setThemePreference}
+          onOpenProject={(project) => setLiveDemoProject(project)}
+          onOpenResume={() => setIsResumeOpen(true)}
           revealActive={isRevealActive}
         />
         <About />

@@ -1,0 +1,410 @@
+/* ── Boot Sequence ── */
+.bootContainer {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px 12px;
+  font-family: var(--font-mono, "Roboto Mono", monospace);
+  font-size: clamp(9px, 0.78vw, 11px);
+  line-height: 1.5;
+  color: #f5f5f5;
+  overflow: hidden;
+}
+
+.bootHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.bootBrand {
+  color: #ffe81f;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.skipBootBtn {
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 232, 31, 0.25);
+  color: #ffe81f;
+  font-family: inherit;
+  font-size: 8.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.skipBootBtn:hover,
+.skipBootBtn:focus-visible {
+  background: rgba(255, 232, 31, 0.16);
+  outline: 1px solid #ffe81f;
+}
+
+.bootLines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 4px;
+  padding-top: 8px;
+}
+
+.bootLine {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.bootOk {
+  color: #d4af37;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.bootOkAccent {
+  color: #ffe81f;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.bootMsg {
+  color: #d4d4d4;
+}
+
+.bootMsgReady {
+  color: #ffe81f;
+  font-weight: 600;
+}
+
+/* ── Terminal Root ── */
+.terminalRoot {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  font-family: var(--font-mono, "Roboto Mono", monospace);
+  color: #f5f5f5;
+  background: transparent;
+}
+
+.terminalExpanded {
+  font-size: 13px;
+}
+
+/* Scrollable Output */
+.outputArea {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 10px 4px;
+  font-size: clamp(9px, 0.74vw, 10.8px);
+  line-height: 1.48;
+  user-select: text;
+  -webkit-user-select: text;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 232, 31, 0.28) transparent;
+}
+
+.outputAreaExpanded {
+  padding: 14px 16px 8px;
+  font-size: 12.5px;
+  line-height: 1.58;
+}
+
+.outputArea::-webkit-scrollbar {
+  width: 4px;
+}
+
+.outputArea::-webkit-scrollbar-thumb {
+  background: rgba(255, 232, 31, 0.28);
+  border-radius: 999px;
+}
+
+.entryBlock {
+  margin-bottom: 8px;
+}
+
+.echoLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin-bottom: 3px;
+  word-break: break-word;
+}
+
+.echoCmd {
+  color: #f5f5f5;
+  font-weight: 500;
+}
+
+/* Neofetch Grid */
+.neofetchGrid {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 4px 0 6px;
+}
+
+.neofetchAscii {
+  margin: 0;
+  font-family: inherit;
+  font-size: 0.88em;
+  line-height: 1.15;
+  color: #ffe81f;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.neofetchFields {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.neofetchRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.neofetchKey {
+  color: #ffe81f;
+  font-weight: 700;
+}
+
+.neofetchVal {
+  color: #e5e5e5;
+  word-break: break-word;
+}
+
+/* Output Lines */
+.lineHeading {
+  color: #ffe81f;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.lineAccent {
+  color: #ffe81f;
+}
+
+.lineError {
+  color: #f87171;
+}
+
+.lineMuted {
+  color: #a3a3a3;
+}
+
+.lineText {
+  color: #e5e5e5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.kvLine {
+  display: grid;
+  grid-template-columns: minmax(90px, auto) 1fr;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.kvKey {
+  color: #d4af37;
+  font-weight: 600;
+}
+
+.kvVal {
+  color: #e5e5e5;
+  word-break: break-word;
+}
+
+/* Footer: Input + Chips */
+.terminalFooter {
+  flex-shrink: 0;
+  padding: 4px 10px 7px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(8, 8, 12, 0.72);
+}
+
+.terminalExpanded .terminalFooter {
+  padding: 8px 16px 12px;
+}
+
+.inputWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.suggestionsBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-bottom: 2px;
+}
+
+.suggestionItem {
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(255, 232, 31, 0.12);
+  color: #ffe81f;
+}
+
+.inputForm {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.promptLabel {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  font-size: clamp(9px, 0.74vw, 10.5px);
+  line-height: 1;
+}
+
+.terminalExpanded .promptLabel {
+  font-size: 12.5px;
+}
+
+.promptUser {
+  color: #ffe81f;
+  font-weight: 700;
+}
+
+.promptSep {
+  color: #a3a3a3;
+}
+
+.promptPath {
+  color: #d4af37;
+}
+
+.promptDollar {
+  color: #f5f5f5;
+  margin-left: 1px;
+}
+
+.inputFieldWrap {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.textInput {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #f5f5f5;
+  font-family: inherit;
+  font-size: clamp(9.5px, 0.76vw, 11px);
+  line-height: 1.3;
+  caret-color: #ffe81f;
+  padding: 2px 0;
+}
+
+.terminalExpanded .textInput {
+  font-size: 13px;
+}
+
+.textInput::placeholder {
+  color: rgba(163, 163, 163, 0.52);
+}
+
+.blinkingCursor {
+  width: 6px;
+  height: 12px;
+  margin-left: 2px;
+  background: #ffe81f;
+  flex-shrink: 0;
+  opacity: 0.85;
+  animation: blinkCursor 1.05s steps(2, start) infinite;
+}
+
+.cursorPaused {
+  animation-play-state: paused !important;
+}
+
+/* Command Chips */
+.chipsBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+
+.chipBtn {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 232, 31, 0.2);
+  color: #d4d4d4;
+  font-family: inherit;
+  font-size: 8.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.terminalExpanded .chipBtn {
+  padding: 4px 9px;
+  font-size: 11px;
+}
+
+.chipBtn:hover,
+.chipBtn:focus-visible {
+  background: rgba(255, 232, 31, 0.14);
+  border-color: #ffe81f;
+  color: #ffe81f;
+  outline: none;
+}
+
+@keyframes blinkCursor {
+  0%,
+  49% {
+    opacity: 0.9;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .neofetchAscii {
+    display: none;
+  }
+
+  .textInput {
+    font-size: 12px;
+  }
+
+  .chipBtn {
+    padding: 4px 7px;
+    font-size: 9.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blinkingCursor {
+    animation: none !important;
+    opacity: 0.85;
+  }
+}

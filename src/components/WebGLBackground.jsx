@@ -50,8 +50,8 @@ export default function WebGLBackground() {
     const colors = new Float32Array(count * 3);
 
     // Color palette: deep cyan to electric violet & soft pearl
-    const colorCyan = new THREE.Color("#38bdf8");
-    const colorViolet = new THREE.Color("#818cf8");
+    const colorCyan = new THREE.Color("#adafa1ff");
+    const colorViolet = new THREE.Color("#ddf04eff");
     const colorPearl = new THREE.Color("#e2e8f0");
 
     let idx = 0;

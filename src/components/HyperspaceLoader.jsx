@@ -14,22 +14,23 @@ const FOCAL_LENGTH = 260;
 const STAR_DEPTH = 1000;
 
 function resetStar(star, spread, zStart) {
-  // Keep a small central clearance so stars don't pop directly on the center pixel
+  // Keep a central clearance so the vanishing point remains dark and stars don't pop at center
   const angle = Math.random() * Math.PI * 2;
-  const radius = (0.04 + Math.random() * 0.96) * spread;
+  const radius = (0.06 + Math.random() * 0.94) * spread;
   star.x = Math.cos(angle) * radius;
   star.y = Math.sin(angle) * radius;
   star.z = zStart;
   star.pz = zStart;
   star.size = 0.65 + Math.random() * 1.15;
   star.alpha = 0.45 + Math.random() * 0.55;
-  star.coolTint = Math.random() < 0.22;
+  const roll = Math.random();
+  // 0 = crisp star white, 1 = warm-white, 2 = subtle galactic gold
+  star.tone = roll < 0.2 ? 2 : roll < 0.5 ? 1 : 0;
 }
 
 export default function HyperspaceLoader({ onRevealStart, onComplete }) {
   const overlayRef = useRef(null);
   const canvasRef = useRef(null);
-  const hudRef = useRef(null);
 
   const onRevealStartRef = useRef(onRevealStart);
   const onCompleteRef = useRef(onComplete);
@@ -39,7 +40,6 @@ export default function HyperspaceLoader({ onRevealStart, onComplete }) {
   useEffect(() => {
     const overlayEl = overlayRef.current;
     const canvas = canvasRef.current;
-    const hudEl = hudRef.current;
     if (!overlayEl || !canvas) return undefined;
 
     let revealFired = false;
@@ -112,7 +112,7 @@ export default function HyperspaceLoader({ onRevealStart, onComplete }) {
         pz: 0,
         size: 1,
         alpha: 1,
-        coolTint: false,
+        tone: 0,
       };
       resetStar(s, spread, 80 + Math.random() * (STAR_DEPTH - 80));
       stars[i] = s;
@@ -195,18 +195,6 @@ export default function HyperspaceLoader({ onRevealStart, onComplete }) {
         glowIntensity = 0;
       }
 
-      // Fade out initialization HUD cleanly during early acceleration (450–850ms)
-      if (hudEl) {
-        if (elapsedMs <= PHASE1_END_MS) {
-          hudEl.style.opacity = "1";
-        } else if (elapsedMs < 850) {
-          const fadeT = (elapsedMs - PHASE1_END_MS) / 400;
-          hudEl.style.opacity = String(Math.max(0, 1 - fadeT * fadeT));
-        } else {
-          hudEl.style.opacity = "0";
-        }
-      }
-
       // Trigger Hero reveal at 1650ms and crossfade overlay smoothly to 2350ms
       if (elapsedMs >= HERO_REVEAL_MS) {
         fireReveal();
@@ -218,30 +206,31 @@ export default function HyperspaceLoader({ onRevealStart, onComplete }) {
         overlayEl.style.opacity = String(Math.max(0, 1 - fadeEase));
       }
 
-      // Clear frame to near-black space
-      ctx.fillStyle = "#050507";
+      // Clear frame to space black (#080808)
+      ctx.fillStyle = "#080808";
       ctx.fillRect(0, 0, width, height);
 
-      // Restrained central glow during peak hyperspace
+      // Restrained outer golden horizon ring during hyperspace while keeping central vanishing point dark
       if (glowIntensity > 0.005) {
-        const glowRadius = Math.min(width, height) * 0.42;
+        const glowRadius = Math.min(width, height) * 0.52;
         const grad = ctx.createRadialGradient(
           halfW,
           halfH,
-          0,
+          glowRadius * 0.14,
           halfW,
           halfH,
           glowRadius
         );
-        grad.addColorStop(
-          0,
-          `rgba(226, 232, 240, ${glowIntensity.toFixed(3)})`
-        );
+        grad.addColorStop(0, "rgba(8, 8, 8, 0)");
         grad.addColorStop(
           0.45,
-          `rgba(166, 254, 255, ${(glowIntensity * 0.35).toFixed(3)})`
+          `rgba(212, 175, 55, ${(glowIntensity * 0.28).toFixed(3)})`
         );
-        grad.addColorStop(1, "rgba(5, 5, 7, 0)");
+        grad.addColorStop(
+          0.72,
+          `rgba(255, 232, 31, ${(glowIntensity * 0.12).toFixed(3)})`
+        );
+        grad.addColorStop(1, "rgba(8, 8, 8, 0)");
         ctx.fillStyle = grad;
         ctx.fillRect(
           halfW - glowRadius,
@@ -277,6 +266,16 @@ export default function HyperspaceLoader({ onRevealStart, onComplete }) {
         const depthRatio = 1 - s.z / STAR_DEPTH;
         const opacity = Math.min(1, s.alpha * (0.25 + depthRatio * 0.85));
 
+        const op = opacity.toFixed(2);
+        let colorStr;
+        if (s.tone === 2 && streakFactor > 0.08) {
+          colorStr = `rgba(255, 232, 31, ${(opacity * (0.45 + streakFactor * 0.45)).toFixed(2)})`;
+        } else if (s.tone === 1 || (s.tone === 2 && streakFactor <= 0.08)) {
+          colorStr = `rgba(255, 246, 224, ${op})`;
+        } else {
+          colorStr = `rgba(245, 245, 245, ${op})`;
+        }
+
         if (streakFactor > 0.03) {
           // Interpolate trail length based on streakFactor
           const trailZ = s.z + (s.pz - s.z) * (1 + streakFactor * 5.5);
@@ -288,15 +287,11 @@ export default function HyperspaceLoader({ onRevealStart, onComplete }) {
           ctx.moveTo(px, py);
           ctx.lineTo(sx, sy);
           ctx.lineWidth = Math.max(0.7, s.size * (0.65 + depthRatio * 0.9));
-          ctx.strokeStyle = s.coolTint
-            ? `rgba(186, 230, 253, ${opacity.toFixed(2)})`
-            : `rgba(244, 244, 245, ${opacity.toFixed(2)})`;
+          ctx.strokeStyle = colorStr;
           ctx.stroke();
         } else {
           const r = Math.max(0.6, s.size * (0.45 + depthRatio * 0.8));
-          ctx.fillStyle = s.coolTint
-            ? `rgba(186, 230, 253, ${opacity.toFixed(2)})`
-            : `rgba(244, 244, 245, ${opacity.toFixed(2)})`;
+          ctx.fillStyle = colorStr;
           ctx.fillRect(sx - r * 0.5, sy - r * 0.5, r, r);
         }
       }
@@ -335,10 +330,6 @@ export default function HyperspaceLoader({ onRevealStart, onComplete }) {
       aria-label="Loading portfolio"
     >
       <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
-      <div ref={hudRef} className={styles.hud} aria-hidden="true">
-        <span className={styles.monogram}>JK</span>
-        <span className={styles.statusText}>INITIALIZING</span>
-      </div>
     </div>
   );
 }

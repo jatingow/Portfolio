@@ -813,6 +813,8 @@ export default function MorphingPillNav({
               activeHref={activeHref}
               onItemClick={handleItemClick}
               theme={theme}
+              highlightColor={theme === "dark" ? "#FFE81F" : "#9A7200"}
+              highlightTextColor={theme === "dark" ? "#080808" : "#FFFFFF"}
               orientation={orientation}
               panelDirection="up"
               layout="joined"

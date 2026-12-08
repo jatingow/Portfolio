@@ -12,6 +12,30 @@
   box-sizing: border-box;
 }
 
+.heroStars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(245, 245, 245, 0.75) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 26% 74%, rgba(255, 232, 31, 0.45) 50%, transparent 100%),
+    radial-gradient(1px 1px at 41% 31%, rgba(245, 245, 245, 0.55) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 58% 14%, rgba(255, 246, 224, 0.65) 50%, transparent 100%),
+    radial-gradient(1px 1px at 73% 62%, rgba(245, 245, 245, 0.5) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 84% 24%, rgba(212, 175, 55, 0.55) 50%, transparent 100%),
+    radial-gradient(1px 1px at 91% 78%, rgba(245, 245, 245, 0.6) 50%, transparent 100%),
+    radial-gradient(1px 1px at 18% 48%, rgba(245, 245, 245, 0.4) 50%, transparent 100%),
+    radial-gradient(1px 1px at 64% 86%, rgba(255, 232, 31, 0.35) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 48% 58%, rgba(245, 245, 245, 0.45) 50%, transparent 100%);
+  background-size: 100% 100%;
+}
+
+[data-theme="light"] .heroStars {
+  opacity: 0;
+}
+
 .ambientSpotlight {
   position: absolute;
   top: 30%;
@@ -19,10 +43,14 @@
   transform: translate(-50%, -50%);
   width: clamp(350px, 50vw, 750px);
   height: clamp(300px, 45vh, 600px);
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.035) 0%, rgba(56, 189, 248, 0.02) 40%, transparent 70%);
+  background: radial-gradient(circle, rgba(255, 232, 31, 0.045) 0%, rgba(212, 175, 55, 0.025) 42%, transparent 70%);
   filter: blur(90px);
   pointer-events: none;
   z-index: 0;
+}
+
+[data-theme="light"] .ambientSpotlight {
+  background: radial-gradient(circle, rgba(154, 114, 0, 0.05) 0%, rgba(212, 175, 55, 0.025) 42%, transparent 70%);
 }
 
 .heroContainer {
@@ -64,7 +92,13 @@
 }
 
 .heroBrand:hover {
-  opacity: 0.75;
+  color: #ffe81f;
+  opacity: 0.9;
+}
+
+[data-theme="light"] .heroBrand:hover {
+  color: #9a7200;
+  opacity: 0.9;
 }
 
 .heroTopControls {
@@ -96,22 +130,23 @@
 }
 
 .themeToggleBtn:hover {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.15);
-  border-color: rgba(255, 255, 255, 0.25);
+  color: #ffe81f;
+  background: rgba(255, 232, 31, 0.12);
+  border-color: rgba(255, 232, 31, 0.42);
   transform: scale(1.06);
 }
 
 [data-theme="light"] .themeToggleBtn:hover {
-  color: #000000;
-  background: rgba(0, 0, 0, 0.12);
-  border-color: rgba(0, 0, 0, 0.25);
+  color: #9a7200;
+  background: rgba(154, 114, 0, 0.1);
+  border-color: rgba(154, 114, 0, 0.35);
   transform: scale(1.06);
 }
 
 /* ── Center-Left Title Area ── */
 .titleArea {
   flex: 1;
+  position: relative;
   display: flex;
   align-items: center;
   padding-top: clamp(2.5rem, 8vh, 5.5rem);
@@ -120,6 +155,9 @@
 
 .titleWrapper {
   width: 100%;
+  max-width: 58%;
+  position: relative;
+  z-index: 2;
 }
 
 .titleParallax {
@@ -127,19 +165,34 @@
 }
 
 .heroTitle {
-  font-family: 'Archivo Black', 'Syne', sans-serif;
-  font-size: clamp(2.85rem, 6.6vw, 6rem);
+  font-family: 'Orbitron', 'Archivo Black', 'Syne', sans-serif;
+  font-size: clamp(2.45rem, 5.8vw, 5.4rem);
   font-weight: 900;
-  line-height: 0.94;
-  letter-spacing: -0.035em;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
   text-transform: uppercase;
-  color: #ffffff;
+  color: #ffe81f;
   user-select: none;
   margin: 0;
 }
 
 [data-theme="light"] .heroTitle {
-  color: #000000;
+  color: #09090b;
+}
+
+/* ── Right-Side Interactive Linux Laptop Slot ── */
+.laptopSlot {
+  position: absolute;
+  right: clamp(0rem, 1vw, 1.5rem);
+  top: 50%;
+  transform: translateY(-50%);
+  width: clamp(350px, 40vw, 535px);
+  z-index: 2;
+}
+
+.laptopLayer {
+  width: 100%;
+  will-change: transform, opacity;
 }
 
 .titleLine {
@@ -199,12 +252,12 @@
   font-size: 8.8px;
   font-weight: 600;
   letter-spacing: 0.22em;
-  fill: rgba(255, 255, 255, 0.7);
+  fill: rgba(255, 232, 31, 0.78);
   text-transform: uppercase;
 }
 
 [data-theme="light"] .scrollSvgText {
-  fill: rgba(0, 0, 0, 0.7);
+  fill: rgba(154, 114, 0, 0.85);
 }
 
 .centerAsterisk {
@@ -213,13 +266,13 @@
   left: 50%;
   transform: translate(-50%, -50%);
   font-size: clamp(1rem, 1.4vw, 1.35rem);
-  color: #ffffff;
+  color: #ffe81f;
   line-height: 1;
   pointer-events: none;
 }
 
 [data-theme="light"] .centerAsterisk {
-  color: #000000;
+  color: #9a7200;
 }
 
 /* Bottom Right: Open To Work */
@@ -252,14 +305,14 @@
 
 .sparkleIcon {
   font-size: clamp(1rem, 1.3vw, 1.25rem);
-  color: #ffffff;
+  color: #ffe81f;
   animation: spinClockwise 8s linear infinite;
   display: inline-block;
   line-height: 1;
 }
 
 [data-theme="light"] .sparkleIcon {
-  color: #000000;
+  color: #9a7200;
 }
 
 .locationSubtext {
@@ -285,6 +338,35 @@
 }
 
 /* Responsive adjustments */
+@media (max-width: 1024px) {
+  .laptopSlot {
+    width: clamp(240px, 35vw, 330px);
+    right: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .titleArea {
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 1.75rem;
+  }
+
+  .titleWrapper {
+    max-width: 100%;
+  }
+
+  .laptopSlot {
+    position: relative;
+    right: auto;
+    top: auto;
+    transform: none;
+    align-self: center;
+    width: min(100%, 340px);
+  }
+}
+
 @media (max-width: 600px) {
   .heroSection {
     padding-left: 1.25rem;
@@ -298,7 +380,7 @@
   }
 
   .heroTitle {
-    font-size: clamp(2.4rem, 11vw, 3.4rem);
+    font-size: clamp(2.05rem, 9.5vw, 3rem);
   }
 
   .scrollBadgeBtn {

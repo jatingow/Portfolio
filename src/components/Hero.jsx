@@ -1,13 +1,21 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { personalInfo } from "../data/data";
 import { useSmoothScroll } from "../context/SmoothScrollContext";
+import HeroLaptop from "./Laptop/HeroLaptop";
 import styles from "./Hero.module.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function Hero({ theme, toggleTheme, revealActive = true }) {
+export default function Hero({
+  theme,
+  toggleTheme,
+  setThemePreference,
+  onOpenProject,
+  onOpenResume,
+  revealActive = true,
+}) {
   const { scrollTo } = useSmoothScroll();
   const heroRef = useRef(null);
   const heroScaleRef = useRef(null);
@@ -17,7 +25,11 @@ export default function Hero({ theme, toggleTheme, revealActive = true }) {
   const bottomRowRef = useRef(null);
   const bottomEntranceRef = useRef(null);
   const spotlightRef = useRef(null);
+  const laptopScrollRef = useRef(null);
+  const laptopEntranceRef = useRef(null);
+  const laptopTiltRef = useRef(null);
   const hasPlayedRevealRef = useRef(false);
+  const [isLaptopPaused, setIsLaptopPaused] = useState(!revealActive);
 
   // Demand-driven, delta-time mouse parallax (isolated on inner wrapper; suspended offscreen/idle)
   useEffect(() => {
@@ -53,6 +65,13 @@ export default function Hero({ theme, toggleTheme, revealActive = true }) {
       if (spotlightRef.current) {
         spotlightRef.current.style.transform = `translate(calc(-50% + ${(x * 45).toFixed(2)}px), calc(-50% + ${(y * 35).toFixed(2)}px))`;
       }
+      if (laptopTiltRef.current) {
+        const rx = (-y * 5.2).toFixed(2);
+        const ry = (x * 6.4).toFixed(2);
+        const tx = (x * -8).toFixed(2);
+        const ty = (y * -6).toFixed(2);
+        laptopTiltRef.current.style.transform = `perspective(950px) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(${tx}px, ${ty}px, 0)`;
+      }
     };
 
     const resetTransformsImmediate = () => {
@@ -65,6 +84,9 @@ export default function Hero({ theme, toggleTheme, revealActive = true }) {
       }
       if (spotlightRef.current) {
         spotlightRef.current.style.transform = "";
+      }
+      if (laptopTiltRef.current) {
+        laptopTiltRef.current.style.transform = "";
       }
     };
 
@@ -156,6 +178,9 @@ export default function Hero({ theme, toggleTheme, revealActive = true }) {
         stopLoop();
         mouseTargetX = 0;
         mouseTargetY = 0;
+        setIsLaptopPaused(true);
+      } else if (isHeroVisible && revealActive) {
+        setIsLaptopPaused(false);
       }
     };
 
@@ -178,6 +203,7 @@ export default function Hero({ theme, toggleTheme, revealActive = true }) {
     const observer = new IntersectionObserver(
       ([entry]) => {
         isHeroVisible = entry.isIntersecting;
+        setIsLaptopPaused(!isHeroVisible || document.hidden || !revealActive);
         if (!isHeroVisible) {
           stopLoop();
           mouseTargetX = 0;
@@ -257,6 +283,22 @@ export default function Hero({ theme, toggleTheme, revealActive = true }) {
             scrub: 0.8,
           },
         });
+
+        // Laptop gently recedes on scroll exit
+        if (laptopScrollRef.current) {
+          gsap.to(laptopScrollRef.current, {
+            y: -48,
+            scale: 0.92,
+            opacity: 0,
+            ease: "none",
+            scrollTrigger: {
+              trigger: heroRef.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: 1,
+            },
+          });
+        }
       }, heroRef);
     };
 
@@ -278,12 +320,15 @@ export default function Hero({ theme, toggleTheme, revealActive = true }) {
 
     if (motionQuery.matches) {
       hasPlayedRevealRef.current = true;
+      setIsLaptopPaused(false);
       const texts = heroEl.querySelectorAll(`.${styles.titleText}`);
       gsap.set(texts, { yPercent: 0 });
       if (heroScaleRef.current) gsap.set(heroScaleRef.current, { scale: 1 });
       if (topRowRef.current) gsap.set(topRowRef.current, { opacity: 1, y: 0 });
       if (bottomEntranceRef.current)
         gsap.set(bottomEntranceRef.current, { opacity: 1, y: 0 });
+      if (laptopEntranceRef.current)
+        gsap.set(laptopEntranceRef.current, { opacity: 1, y: 0, scale: 1 });
       return undefined;
     }
 
@@ -293,14 +338,20 @@ export default function Hero({ theme, toggleTheme, revealActive = true }) {
       const texts = heroEl.querySelectorAll(`.${styles.titleText}`);
 
       if (!revealActive) {
+        setIsLaptopPaused(true);
         gsap.set(texts, { yPercent: 105 });
         if (heroScaleRef.current) gsap.set(heroScaleRef.current, { scale: 1.035 });
         if (topRowRef.current) gsap.set(topRowRef.current, { opacity: 0, y: 12 });
         if (bottomEntranceRef.current) {
           gsap.set(bottomEntranceRef.current, { opacity: 0, y: 14 });
         }
+        if (laptopEntranceRef.current) {
+          gsap.set(laptopEntranceRef.current, { opacity: 0, y: 24, scale: 0.95 });
+        }
         return;
       }
+
+      setIsLaptopPaused(false);
 
       const tl = gsap.timeline({
         onComplete: () => {
@@ -346,6 +397,15 @@ export default function Hero({ theme, toggleTheme, revealActive = true }) {
           0.24
         );
       }
+
+      if (laptopEntranceRef.current) {
+        tl.fromTo(
+          laptopEntranceRef.current,
+          { opacity: 0, y: 24, scale: 0.95 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.85, ease: "power3.out" },
+          0.16
+        );
+      }
     }, heroRef);
 
     return () => ctx.revert();
@@ -362,6 +422,8 @@ export default function Hero({ theme, toggleTheme, revealActive = true }) {
 
   return (
     <section ref={heroRef} className={styles.heroSection} id="hero">
+      {/* Subtle sparse space starfield */}
+      <div className={styles.heroStars} aria-hidden="true" />
       {/* Background subtle radial spotlight with mouse drift */}
       <div ref={spotlightRef} className={styles.ambientSpotlight} aria-hidden="true" />
 
@@ -442,6 +504,23 @@ export default function Hero({ theme, toggleTheme, revealActive = true }) {
                   </span>
                 </span>
               </h1>
+            </div>
+          </div>
+
+          {/* Right-side interactive Linux laptop with isolated transform wrappers */}
+          <div className={styles.laptopSlot}>
+            <div ref={laptopScrollRef} className={styles.laptopLayer}>
+              <div ref={laptopEntranceRef} className={styles.laptopLayer}>
+                <div ref={laptopTiltRef} className={styles.laptopLayer}>
+                  <HeroLaptop
+                    revealActive={revealActive}
+                    isPaused={isLaptopPaused}
+                    onOpenProject={onOpenProject}
+                    onOpenResume={onOpenResume}
+                    onSetThemePreference={setThemePreference}
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </div>

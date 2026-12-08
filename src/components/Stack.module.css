@@ -1,5 +1,5 @@
 .techstackNew {
-  --accentColor: #38bdf8;
+  --accentColor: #ffe81f;
 
   position: relative;
   width: 100%;
@@ -9,7 +9,7 @@
   justify-content: center;
   overflow: hidden;
   padding: 80px 0 100px 0;
-  background: #09090b;
+  background: #080808;
 }
 
 /* Cosmic Tunnel Video Background */
@@ -27,7 +27,7 @@
   pointer-events: none;
 }
 
-/* Ambient Blue Radial Glow */
+/* Ambient Galactic Gold Radial Glow */
 .techstackTunnelGlow {
   position: absolute;
   top: 0;
@@ -36,15 +36,15 @@
   height: 100%;
   background: radial-gradient(
     ellipse 60% 50% at 50% 55%,
-    rgba(56, 189, 248, 0.28) 0%,
-    rgba(14, 165, 233, 0.16) 35%,
-    rgba(2, 132, 199, 0.08) 60%,
+    rgba(255, 232, 31, 0.22) 0%,
+    rgba(212, 175, 55, 0.14) 35%,
+    rgba(154, 114, 0, 0.06) 60%,
     transparent 80%
   );
   z-index: 0;
 }
 
-/* Video Element - Tinted to Blue to match website theme */
+/* Video Element - Tinted to Galactic Yellow/Gold to match Star Wars theme */
 .techstackVideo {
   position: absolute;
   top: 0;
@@ -53,8 +53,8 @@
   height: 100%;
   object-fit: cover;
   z-index: 1;
-  /* Rotate hue from magenta/purple to electric blue/cyan */
-  filter: hue-rotate(-80deg) saturate(1.25) contrast(1.08);
+  /* Shift video to Star Wars galactic yellow/gold */
+  filter: grayscale(1) sepia(1) hue-rotate(12deg) saturate(3.2) contrast(1.12) brightness(0.92);
   opacity: 0.88;
 }
 
@@ -65,7 +65,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(9, 9, 11, 0.45);
+  background: rgba(8, 8, 8, 0.48);
   z-index: 2;
 }
 
@@ -77,7 +77,7 @@
   left: 0;
   width: 100%;
   height: 160px;
-  background: linear-gradient(to bottom, var(--bg, #09090b) 0%, transparent 100%);
+  background: linear-gradient(to bottom, var(--bg, #080808) 0%, transparent 100%);
   z-index: 3;
   pointer-events: none;
 }
@@ -90,7 +90,7 @@
   left: 0;
   width: 100%;
   height: 160px;
-  background: linear-gradient(to top, var(--bg, #09090b) 0%, transparent 100%);
+  background: linear-gradient(to top, var(--bg, #080808) 0%, transparent 100%);
   z-index: 3;
   pointer-events: none;
 }
@@ -113,7 +113,7 @@
   text-transform: uppercase;
   letter-spacing: 0.06em;
   margin: 0 0 36px 0;
-  background: linear-gradient(180deg, #ffffff 0%, #38bdf8 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #ffe81f 100%);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -146,8 +146,8 @@
   height: 78px;
   padding: 8px 4px 6px 4px;
   border-radius: 12px;
-  background: rgba(18, 18, 23, 0.55);
-  border: 1px solid rgba(56, 189, 248, 0.16);
+  background: rgba(16, 16, 20, 0.62);
+  border: 1px solid rgba(255, 232, 31, 0.16);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
@@ -159,9 +159,9 @@
 
 .techstackItem:hover {
   transform: translateY(-6px) scale(1.08);
-  background: rgba(56, 189, 248, 0.14);
-  border-color: #38bdf8;
-  box-shadow: 0 8px 30px rgba(56, 189, 248, 0.35);
+  background: rgba(255, 232, 31, 0.12);
+  border-color: #ffe81f;
+  box-shadow: 0 8px 30px rgba(255, 232, 31, 0.25);
 }
 
 .techstackItem img {
@@ -207,15 +207,15 @@
 [data-theme="light"] .techstackTunnelGlow {
   background: radial-gradient(
     ellipse 65% 55% at 50% 55%,
-    rgba(14, 165, 233, 0.16) 0%,
-    rgba(2, 132, 199, 0.08) 35%,
+    rgba(212, 175, 55, 0.16) 0%,
+    rgba(154, 114, 0, 0.08) 35%,
     transparent 75%
   );
 }
 
 [data-theme="light"] .techstackVideo {
-  filter: hue-rotate(-80deg) saturate(1.1) brightness(0.9);
-  opacity: 0.45;
+  filter: grayscale(1) sepia(1) hue-rotate(8deg) saturate(2.2) brightness(0.85);
+  opacity: 0.42;
 }
 
 [data-theme="light"] .techstackOverlay {
@@ -223,7 +223,7 @@
 }
 
 [data-theme="light"] .title {
-  background: linear-gradient(180deg, #09090b 0%, #0284c7 100%);
+  background: linear-gradient(180deg, #09090b 0%, #9a7200 100%);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -231,14 +231,14 @@
 
 [data-theme="light"] .techstackItem {
   background: rgba(255, 255, 255, 0.75);
-  border-color: rgba(2, 132, 199, 0.15);
+  border-color: rgba(154, 114, 0, 0.18);
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
 }
 
 [data-theme="light"] .techstackItem:hover {
-  background: rgba(2, 132, 199, 0.12);
-  border-color: #0284c7;
-  box-shadow: 0 8px 30px rgba(2, 132, 199, 0.22);
+  background: rgba(154, 114, 0, 0.1);
+  border-color: #9a7200;
+  box-shadow: 0 8px 30px rgba(154, 114, 0, 0.2);
 }
 
 [data-theme="light"] .techstackItem span {
@@ -246,7 +246,7 @@
 }
 
 [data-theme="light"] .techstackItem:hover span {
-  color: #0284c7;
+  color: #9a7200;
 }
 
 /* Responsive */

@@ -94,8 +94,8 @@ export const credentialsDeck = [
     downloadUrl: "/certs/Gen AI for development.pdf",
     verificationUrl: null,
     publicCredentialId: null,
-    accentColor: "#38BDF8",
-    gradient: "linear-gradient(90deg, #A6FEFF 0%, #38BDF8 60%, #0284C7 100%)",
+    accentColor: "#FFE81F",
+    gradient: "linear-gradient(90deg, #FFE81F 0%, #D4AF37 60%, #9A7200 100%)",
     cursorColor: "var(--accent-cyan)",
   },
 ];

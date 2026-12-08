@@ -1,0 +1,404 @@
+.heroLaptopRoot {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.laptopFloat {
+  position: relative;
+  width: 100%;
+  will-change: transform;
+  animation: laptopFloatCycle 6.4s ease-in-out infinite;
+}
+
+.paused {
+  animation-play-state: paused !important;
+}
+
+.laptopBody {
+  width: 100%;
+  transform-style: preserve-3d;
+}
+
+/* ── Laptop Lid & Thin Bezel ── */
+.lid {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10.6;
+  border-radius: 14px 14px 4px 4px;
+  padding: 8px 8px 10px;
+  background: linear-gradient(155deg, #25262c 0%, #141418 48%, #0c0c0f 100%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 31, 0.24),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 24px 50px -12px rgba(0, 0, 0, 0.72),
+    0 0 36px -14px rgba(255, 232, 31, 0.14);
+  transition:
+    box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+[data-theme="light"] .lid {
+  box-shadow:
+    inset 0 1px 0 rgba(212, 175, 55, 0.35),
+    0 22px 42px -14px rgba(15, 23, 42, 0.28),
+    0 0 28px -14px rgba(154, 114, 0, 0.16);
+}
+
+.laptopBody:hover .lid {
+  border-color: rgba(255, 232, 31, 0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 31, 0.38),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 28px 56px -12px rgba(0, 0, 0, 0.78),
+    0 0 44px -12px rgba(255, 232, 31, 0.22);
+}
+
+.lidRim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    125deg,
+    rgba(255, 232, 31, 0.18) 0%,
+    transparent 26%,
+    transparent 74%,
+    rgba(212, 175, 55, 0.14) 100%
+  );
+  opacity: 0.7;
+}
+
+.cameraDot {
+  position: absolute;
+  top: 3.5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #2b2d35;
+  box-shadow: inset 0 0 1px rgba(255, 255, 255, 0.25);
+  z-index: 3;
+}
+
+.bezel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #08080a;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.glassSheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    118deg,
+    rgba(255, 255, 255, 0.05) 0%,
+    rgba(255, 255, 255, 0.012) 34%,
+    transparent 50%
+  );
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  opacity: 0.7;
+}
+
+.laptopBody:hover .glassSheen {
+  opacity: 1;
+  transform: translateX(3%);
+}
+
+/* ── Hinge & Base Deck ── */
+.hinge {
+  width: 82%;
+  height: 4px;
+  margin: 0 auto;
+  background: linear-gradient(180deg, #09090c 0%, #1c1d22 100%);
+  border-left: 1px solid rgba(255, 255, 255, 0.05);
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.baseDeck {
+  position: relative;
+  width: 106%;
+  margin-left: -3%;
+  height: 12px;
+  background: linear-gradient(180deg, #2d2e35 0%, #1a1b20 55%, #0e0e12 100%);
+  border-radius: 2px 2px 10px 10px;
+  border-top: 1px solid rgba(255, 232, 31, 0.16);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.48);
+  transform: perspective(600px) rotateX(24deg);
+  transform-origin: top center;
+}
+
+.thumbNotch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 52px;
+  height: 4px;
+  border-radius: 0 0 4px 4px;
+  background: #101115;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.groundShadow {
+  width: 88%;
+  height: 16px;
+  margin: 10px auto 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55) 0%, transparent 72%);
+  filter: blur(6px);
+  pointer-events: none;
+  animation: shadowBreath 6.4s ease-in-out infinite;
+}
+
+.paused .groundShadow {
+  animation-play-state: paused !important;
+}
+
+[data-theme="light"] .groundShadow {
+  background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.24) 0%, transparent 72%);
+}
+
+/* ── Screen Surface & Title Bar ── */
+.screenViewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #09090d;
+  color: #f5f5f5;
+  font-family: var(--font-mono, "Roboto Mono", monospace);
+  transition: filter 0.35s ease;
+  filter: brightness(0.96);
+}
+
+.laptopBody:hover .screenViewport {
+  filter: brightness(1.04) contrast(1.02);
+}
+
+.screenAmbient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 84% 16%, rgba(255, 232, 31, 0.07) 0%, transparent 45%),
+    radial-gradient(circle at 14% 88%, rgba(212, 175, 55, 0.05) 0%, transparent 45%);
+}
+
+.topBar {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 9px;
+  background: rgba(16, 16, 22, 0.92);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 9px;
+  line-height: 1;
+}
+
+.barLeft {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.osDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffe81f;
+}
+
+.osTitle {
+  color: #f5f5f5;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.barCenter {
+  display: flex;
+  align-items: center;
+}
+
+.branchPill {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(255, 232, 31, 0.08);
+  border: 1px solid rgba(255, 232, 31, 0.22);
+  color: #ffe81f;
+  font-size: 8px;
+}
+
+.barRight {
+  display: flex;
+  align-items: center;
+}
+
+.expandBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 18px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #d4d4d4;
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.expandBtn:hover,
+.expandBtn:focus-visible {
+  background: rgba(255, 232, 31, 0.16);
+  border-color: #ffe81f;
+  color: #ffe81f;
+  outline: none;
+}
+
+.screenBody {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* ── Recruiter Shortcut ── */
+.recruiterBar {
+  margin-top: 6px;
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.skipProjectsBtn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+  color: var(--tx-muted, #a3a3a3);
+  font-family: var(--font-mono, "Roboto Mono", monospace);
+  font-size: 10.5px;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.skipProjectsBtn:hover,
+.skipProjectsBtn:focus-visible {
+  border-color: var(--accent-yellow, #ffe81f);
+  color: var(--accent-yellow, #ffe81f);
+  background: var(--interactive-hover, rgba(255, 232, 31, 0.08));
+  outline: none;
+}
+
+/* ── Expanded Terminal Modal ── */
+.expandedPlaceholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #09090d;
+  color: #a3a3a3;
+  font-family: var(--font-mono, "Roboto Mono", monospace);
+  font-size: 11px;
+}
+
+.restoreBtn {
+  padding: 5px 12px;
+  border-radius: 6px;
+  background: rgba(255, 232, 31, 0.12);
+  border: 1px solid #ffe81f;
+  color: #ffe81f;
+  font-family: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.expandedBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 3vw, 28px);
+  background: rgba(4, 4, 6, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.expandedWindow {
+  width: min(860px, 100%);
+  height: min(560px, 82vh);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 232, 31, 0.32);
+  box-shadow:
+    0 32px 72px rgba(0, 0, 0, 0.82),
+    0 0 40px -12px rgba(255, 232, 31, 0.22);
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes laptopFloatCycle {
+  0%,
+  100% {
+    transform: translate3d(0, -8px, 0);
+  }
+  50% {
+    transform: translate3d(0, 9px, 0);
+  }
+}
+
+@keyframes shadowBreath {
+  0%,
+  100% {
+    transform: scaleX(0.95);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scaleX(1.04);
+    opacity: 0.45;
+  }
+}
+
+@media (max-width: 767px) {
+  .branchPill {
+    display: none;
+  }
+
+  .recruiterBar {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .laptopFloat,
+  .groundShadow {
+    animation: none !important;
+    transform: none !important;
+  }
+}
