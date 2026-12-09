@@ -282,35 +282,6 @@
   min-height: 0;
 }
 
-/* ── Recruiter Shortcut ── */
-.recruiterBar {
-  margin-top: 6px;
-  display: flex;
-  justify-content: flex-end;
-  width: 100%;
-}
-
-.skipProjectsBtn {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
-  color: var(--tx-muted, #a3a3a3);
-  font-family: var(--font-mono, "Roboto Mono", monospace);
-  font-size: 10.5px;
-  letter-spacing: 0.03em;
-  cursor: pointer;
-  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
-}
-
-.skipProjectsBtn:hover,
-.skipProjectsBtn:focus-visible {
-  border-color: var(--accent-yellow, #ffe81f);
-  color: var(--accent-yellow, #ffe81f);
-  background: var(--interactive-hover, rgba(255, 232, 31, 0.08));
-  outline: none;
-}
-
 /* ── Expanded Terminal Modal ── */
 .expandedPlaceholder {
   width: 100%;
@@ -388,10 +359,6 @@
 @media (max-width: 767px) {
   .branchPill {
     display: none;
-  }
-
-  .recruiterBar {
-    justify-content: center;
   }
 }
 

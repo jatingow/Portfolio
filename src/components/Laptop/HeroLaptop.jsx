@@ -36,7 +36,6 @@ export default function HeroLaptop({
   isPaused = false,
   onOpenProject,
   onOpenResume,
-  onSetThemePreference,
 }) {
   const { scrollTo } = useSmoothScroll();
 
@@ -168,7 +167,6 @@ export default function HeroLaptop({
           setIsExpanded(false);
           scrollTo(selector, { offset: 0 });
         },
-        setThemePreference: onSetThemePreference,
         reboot: handleReboot,
         exitTerminal: handleExitTerminal,
       });
@@ -195,7 +193,6 @@ export default function HeroLaptop({
       history,
       onOpenProject,
       onOpenResume,
-      onSetThemePreference,
       pushCommand,
       resetCursor,
       scrollTo,
@@ -267,17 +264,6 @@ export default function HeroLaptop({
           />
         )}
       </LaptopShell>
-
-      {/* Recruiter-friendly shortcut outside the terminal */}
-      <div className={styles.recruiterBar}>
-        <button
-          type="button"
-          onClick={() => scrollTo("#projects", { offset: 0 })}
-          className={styles.skipProjectsBtn}
-        >
-          View Projects ↓
-        </button>
-      </div>
 
       {/* Expanded Terminal Modal (single shared terminal state) */}
       {isExpanded &&

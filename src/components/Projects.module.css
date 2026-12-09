@@ -71,27 +71,27 @@
   background: rgba(18, 18, 23, 0.75);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border: 1px solid var(--border);
+  border: 1px solid rgba(255, 232, 31, 0.16);
   border-radius: var(--radius-lg);
   padding: clamp(1.25rem, 2vw, 2rem);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 35px rgba(56, 189, 248, 0.05);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 35px rgba(255, 232, 31, 0.05);
   box-sizing: border-box;
   transition: border-color 0.35s ease, box-shadow 0.35s ease;
 }
 
 [data-theme="light"] .projectCard {
   background: rgba(255, 255, 255, 0.88);
-  border-color: rgba(0, 0, 0, 0.1);
+  border-color: rgba(154, 114, 0, 0.18);
   box-shadow: 0 16px 45px rgba(0, 0, 0, 0.08);
 }
 
 .projectCard:hover {
-  border-color: rgba(56, 189, 248, 0.3);
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), 0 0 35px rgba(56, 189, 248, 0.12);
+  border-color: rgba(255, 232, 31, 0.38);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), 0 0 35px rgba(255, 232, 31, 0.12);
 }
 
 [data-theme="light"] .projectCard:hover {
-  border-color: rgba(2, 132, 199, 0.35);
+  border-color: rgba(154, 114, 0, 0.42);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
 }
 
@@ -124,13 +124,13 @@
 
 .imageContainer:hover {
   border-color: var(--accent-cyan);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 0 30px rgba(56, 189, 248, 0.25);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 0 30px rgba(255, 232, 31, 0.22);
   transform: translateY(-2px);
 }
 
 [data-theme="light"] .imageContainer:hover {
-  border-color: #0284c7;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14), 0 0 25px rgba(2, 132, 199, 0.2);
+  border-color: #9a7200;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14), 0 0 25px rgba(154, 114, 0, 0.2);
 }
 
 .projectImage {
@@ -236,15 +236,15 @@
   letter-spacing: 0.06em;
   opacity: 0.85;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5), 0 0 16px rgba(56, 189, 248, 0.25);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5), 0 0 16px rgba(255, 232, 31, 0.22);
   pointer-events: none;
   z-index: 2;
 }
 
 [data-theme="light"] .visitPrompt {
   background: rgba(255, 255, 255, 0.95);
-  border-color: rgba(2, 132, 199, 0.45);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12), 0 0 16px rgba(2, 132, 199, 0.2);
+  border-color: rgba(154, 114, 0, 0.45);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12), 0 0 16px rgba(154, 114, 0, 0.2);
 }
 
 .imageContainer:hover .visitPrompt {
@@ -253,7 +253,7 @@
   background: var(--accent-cyan);
   color: #000000;
   border-color: var(--accent-cyan);
-  box-shadow: 0 12px 30px rgba(56, 189, 248, 0.5);
+  box-shadow: 0 12px 30px rgba(255, 232, 31, 0.35);
 }
 
 .visitArrow {
@@ -296,7 +296,7 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--accent-cyan);
-  background: rgba(56, 189, 248, 0.08);
+  background: rgba(255, 232, 31, 0.08);
   border: 1px solid var(--border-cyan);
   padding: 4px 10px;
   border-radius: var(--radius-pill);
@@ -410,7 +410,7 @@
   background: var(--accent-cyan);
   color: #000000;
   transform: translateY(-2px);
-  box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+  box-shadow: 0 0 20px rgba(255, 232, 31, 0.32);
 }
 
 .btnArrow {

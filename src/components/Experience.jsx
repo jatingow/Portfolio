@@ -12,8 +12,11 @@ import ContributionLedger from "./ContributionLedger";
 import styles from "./Experience.module.css";
 
 export default function Experience() {
+  const defaultEngineeringCommit =
+    [...journeyCommits].reverse().find((c) => c.branchId === "education") ||
+    journeyCommits[journeyCommits.length - 1];
   const [activeCommitId, setActiveCommitId] = useState(
-    journeyCommits[journeyCommits.length - 1]?.id || null
+    defaultEngineeringCommit?.id || null
   );
   const [direction, setDirection] = useState(1);
 

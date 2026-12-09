@@ -1,39 +1,9 @@
-import { useCallback, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { credentialsDeck } from "../data/credentialsData";
 import CredentialDirectory from "./CredentialDirectory";
-import CertificateViewer from "./CertificateViewer";
 import styles from "./Certifications.module.css";
 
 export default function Certifications() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [isViewerOpen, setIsViewerOpen] = useState(false);
-  const triggerRefs = useRef({});
-  const activeTriggerRef = useRef(null);
-
-  const total = credentialsDeck.length;
-
-  const registerTriggerRef = useCallback((id, el) => {
-    triggerRefs.current[id] = el;
-  }, []);
-
-  const handleViewCredential = useCallback((cred) => {
-    const idx = credentialsDeck.findIndex((c) => c.id === cred.id);
-    if (idx !== -1) {
-      setActiveIndex(idx);
-    }
-    activeTriggerRef.current = triggerRefs.current[cred.id] || null;
-    setIsViewerOpen(true);
-  }, []);
-
-  const handleNext = useCallback(() => {
-    setActiveIndex((prev) => (prev + 1) % total);
-  }, [total]);
-
-  const handlePrev = useCallback(() => {
-    setActiveIndex((prev) => (prev - 1 + total) % total);
-  }, [total]);
-
   return (
     <section className={styles.section} id="certifications">
       <div className="container">
@@ -50,28 +20,8 @@ export default function Certifications() {
           </div>
         </motion.div>
 
-        <CredentialDirectory
-          credentials={credentialsDeck}
-          isViewerOpen={isViewerOpen}
-          onViewCredential={handleViewCredential}
-          registerTriggerRef={registerTriggerRef}
-        />
+        <CredentialDirectory credentials={credentialsDeck} />
       </div>
-
-      {/* Morphing Document Viewer */}
-      <AnimatePresence>
-        {isViewerOpen && (
-          <CertificateViewer
-            isOpen={isViewerOpen}
-            credentials={credentialsDeck}
-            activeIndex={activeIndex}
-            onClose={() => setIsViewerOpen(false)}
-            onNext={handleNext}
-            onPrev={handlePrev}
-            returnFocusRef={activeTriggerRef}
-          />
-        )}
-      </AnimatePresence>
     </section>
   );
 }

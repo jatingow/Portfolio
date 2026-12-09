@@ -82,6 +82,7 @@ export default function CustomCursor() {
     let isEnabled = fineQuery.matches && !motionQuery.matches;
     let isTouchSuppressed = false;
     let isVisible = false;
+    let isBodyActive = false;
     let isPressed = false;
 
     let lastX = -100;
@@ -92,30 +93,45 @@ export default function CustomCursor() {
     let lastHoveredEl = null;
     let copyCheckTimer = null;
 
+    const syncBodyActive = () => {
+      const shouldBeActive =
+        isEnabled && !isTouchSuppressed && isVisible && lastState !== "native";
+      if (shouldBeActive === isBodyActive) return;
+      isBodyActive = shouldBeActive;
+      document.body.classList.toggle("custom-cursor-active", shouldBeActive);
+    };
+
     const setBodyActive = (active) => {
-      document.body.classList.toggle("custom-cursor-active", active);
       if (!active) {
+        isBodyActive = false;
+        document.body.classList.remove("custom-cursor-active");
         delete document.body.dataset.cursorState;
         delete document.body.dataset.cursorPressed;
+      } else {
+        syncBodyActive();
       }
     };
 
     const setCursorState = (nextState) => {
-      if (nextState === lastState) return;
-      lastState = nextState;
-      document.body.dataset.cursorState = nextState;
+      if (nextState !== lastState) {
+        lastState = nextState;
+        document.body.dataset.cursorState = nextState;
 
-      const nextLabel = LABELS[nextState] || "";
-      if (nextLabel !== lastLabel) {
-        lastLabel = nextLabel;
-        labelEl.textContent = nextLabel;
+        const nextLabel = LABELS[nextState] || "";
+        if (nextLabel !== lastLabel) {
+          lastLabel = nextLabel;
+          labelEl.textContent = nextLabel;
+        }
       }
+      syncBodyActive();
     };
 
     const setVisible = (visible) => {
-      if (visible === isVisible) return;
-      isVisible = visible;
-      cursorEl.style.opacity = visible ? "1" : "0";
+      if (visible !== isVisible) {
+        isVisible = visible;
+        cursorEl.style.opacity = visible ? "1" : "0";
+      }
+      syncBodyActive();
     };
 
     const setPressed = (pressed) => {
@@ -170,16 +186,25 @@ export default function CustomCursor() {
 
       if (isTouchSuppressed) {
         isTouchSuppressed = false;
-        if (isEnabled) setBodyActive(true);
       }
       if (!isEnabled) return;
 
+      // Always update coordinates before evaluating state and making cursor visible
       updatePosition(e.clientX, e.clientY);
-      setVisible(true);
 
-      if (lastHoveredEl && !lastHoveredEl.isConnected) {
-        evaluateTarget(e.target);
+      const targetEl =
+        e.target instanceof Element
+          ? e.target
+          : document.elementFromPoint(e.clientX, e.clientY);
+
+      if (
+        (targetEl && targetEl !== lastHoveredEl) ||
+        (lastHoveredEl && !lastHoveredEl.isConnected)
+      ) {
+        evaluateTarget(targetEl);
       }
+
+      setVisible(true);
     };
 
     const handlePointerOver = (e) => {
@@ -189,8 +214,9 @@ export default function CustomCursor() {
 
     const handlePointerEnter = (e) => {
       if (e.pointerType === "touch" || !isEnabled || isTouchSuppressed) return;
-      setVisible(true);
+      updatePosition(e.clientX, e.clientY);
       evaluateTarget(e.target);
+      setVisible(true);
     };
 
     const handlePointerLeave = () => {
@@ -255,7 +281,6 @@ export default function CustomCursor() {
         hideCursor();
         setBodyActive(false);
       } else if (!isTouchSuppressed) {
-        setBodyActive(true);
         setCursorState("default");
       }
     };

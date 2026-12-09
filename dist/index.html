@@ -11,24 +11,14 @@
   <link rel="apple-touch-icon" href="/logo192.png" />
   <link rel="manifest" href="/manifest.json" />
 
-  <!-- Pre-paint theme resolution to prevent FOUC -->
+  <!-- Pre-paint dark theme resolution -->
   <script>
     (function () {
-      try {
-        var pref = localStorage.getItem('portfolio_theme_preference_v1');
-        var valid = pref === 'light' || pref === 'dark' || pref === 'system';
-        var mode = valid ? pref : 'system';
-        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        var resolved = mode === 'system' ? (prefersDark ? 'dark' : 'light') : mode;
-        var root = document.documentElement;
-        root.setAttribute('data-theme', resolved);
-        root.style.colorScheme = resolved;
-        var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', resolved === 'light' ? '#f8fafc' : '#080808');
-      } catch (e) {
-        document.documentElement.setAttribute('data-theme', 'dark');
-        document.documentElement.style.colorScheme = 'dark';
-      }
+      var root = document.documentElement;
+      root.setAttribute('data-theme', 'dark');
+      root.style.colorScheme = 'dark';
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', '#080808');
     })();
   </script>
 
@@ -46,8 +36,8 @@
   </noscript>
 
   <title>Jatin Kumar — Full-Stack Developer</title>
-  <script type="module" crossorigin src="/assets/index-nuELf-4v.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-C1jpHzu2.css">
+  <script type="module" crossorigin src="/assets/index-CALdycqa.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-CsoVWWrk.css">
 </head>
 
 <body>

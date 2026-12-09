@@ -32,6 +32,11 @@
   --accent-purple: #d4af37;
   --accent-emerald: #10b981;
 
+  /* Journey Branch Lightsaber Palette */
+  --branch-main-blue: #2e8bff;
+  --branch-engineering-red: #ff2e3b;
+  --branch-oss-green: #2ee66b;
+
   --interactive-hover: rgba(255, 232, 31, 0.08);
   --focus-ring: #ffe81f;
   --modal-bg: #111115;
@@ -84,6 +89,11 @@
   --accent-glow: rgba(154, 114, 0, 0.12);
   --accent-purple: #855e00;
   --accent-emerald: #059669;
+
+  /* Journey Branch Lightsaber Palette (Light Mode Contrast) */
+  --branch-main-blue: #1d4ed8;
+  --branch-engineering-red: #dc2626;
+  --branch-oss-green: #15803d;
 
   --interactive-hover: rgba(154, 114, 0, 0.07);
   --focus-ring: #9a7200;
@@ -328,6 +338,10 @@ button {
   filter: blur(0px);
   transition: filter 1.4s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: filter;
+}
+
+[data-cursor="text"] {
+  cursor: text;
 }
 
 /* ── Hide Default Browser Arrow only when CustomCursor is active on fine pointer ── */

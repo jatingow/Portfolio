@@ -262,27 +262,6 @@ export const COMMAND_DEFINITIONS = [
     },
   },
   {
-    name: "theme",
-    description: "Switch portfolio color theme",
-    aliases: [],
-    usage: "theme <light|dark|system>",
-    getArgSuggestions: () => ["dark", "light", "system"],
-    execute: (args, ctx) => {
-      const mode = (args[0] || "").toLowerCase();
-      if (mode !== "light" && mode !== "dark" && mode !== "system") {
-        return {
-          lines: [
-            { kind: "error", text: "Usage: theme <light|dark|system>" },
-          ],
-        };
-      }
-      ctx.setThemePreference?.(mode);
-      return {
-        lines: [{ kind: "accent", text: `Theme preference set to '${mode}'.` }],
-      };
-    },
-  },
-  {
     name: "history",
     description: "Display previous terminal commands",
     aliases: [],

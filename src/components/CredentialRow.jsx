@@ -2,14 +2,8 @@ import styles from "./Certifications.module.css";
 
 export default function CredentialRow({
   credential,
-  onHoverStart,
-  onHoverMove,
-  onHoverEnd,
-  onViewCredential,
   rowRef,
-  registerTriggerRef,
 }) {
-  const hasAsset = Boolean(credential.highResAsset || credential.thumbnail);
   const hasSourceUrl = Boolean(credential.verificationUrl);
 
   return (
@@ -21,9 +15,6 @@ export default function CredentialRow({
         "--row-gradient": credential.gradient,
       }}
       data-cursor-color={credential.cursorColor}
-      onMouseEnter={(e) => onHoverStart(credential, e)}
-      onMouseMove={onHoverMove}
-      onMouseLeave={onHoverEnd}
     >
       {/* Left: Official Issuer Logo */}
       <div className={styles.rowLogoBox}>
@@ -44,9 +35,8 @@ export default function CredentialRow({
           <span className={styles.rowIssuer}>{credential.issuer}</span>
         </div>
 
-        {hasSourceUrl ? (
+        {hasSourceUrl && (
           <a
-            ref={registerTriggerRef}
             href={credential.verificationUrl}
             target="_blank"
             rel="noopener noreferrer"
@@ -59,22 +49,6 @@ export default function CredentialRow({
               ↗
             </span>
           </a>
-        ) : (
-          hasAsset && (
-            <button
-              ref={registerTriggerRef}
-              type="button"
-              onClick={() => onViewCredential(credential)}
-              data-cursor-color={credential.cursorColor}
-              data-cursor-state="inspect"
-              className={styles.viewCredBtn}
-            >
-              <span className={styles.viewCredLabel}>View credential</span>
-              <span className={styles.viewCredArrow} aria-hidden="true">
-                ↗
-              </span>
-            </button>
-          )
         )}
       </div>
 

@@ -22,25 +22,7 @@ import ResumeModal from "./components/ResumeModal";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const THEME_STORAGE_KEY = "portfolio_theme_preference_v1";
 const INTRO_SESSION_KEY = "portfolio_hyperspace_intro_v2";
-
-function readInitialThemePreference() {
-  try {
-    const saved = localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === "light" || saved === "dark" || saved === "system") {
-      return saved;
-    }
-  } catch {
-    // Storage unavailable
-  }
-  return "system";
-}
-
-function getSystemPrefersDark() {
-  if (typeof window === "undefined" || !window.matchMedia) return true;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches;
-}
 
 function shouldShowIntroOnMount() {
   if (typeof window === "undefined") return false;
@@ -60,83 +42,25 @@ export default function App() {
   const [isRevealActive, setIsRevealActive] = useState(!showIntro);
   const introCompletedRef = useRef(!showIntro);
 
-  const [themePreference, setThemePreferenceState] = useState(
-    readInitialThemePreference
-  );
-  const [systemPrefersDark, setSystemPrefersDark] = useState(
-    getSystemPrefersDark
-  );
-
-  const resolvedTheme =
-    themePreference === "system"
-      ? systemPrefersDark
-        ? "dark"
-        : "light"
-      : themePreference;
+  const resolvedTheme = "dark";
 
   // Modal States
   const [liveDemoProject, setLiveDemoProject] = useState(null);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
 
-  const themeTransitionTimerRef = useRef(null);
   const mainRef = useRef(null);
   const footerWrapRef = useRef(null);
 
-  // Listen to OS colour scheme changes
-  useEffect(() => {
-    const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
-    if (!mq) return undefined;
-    const handleChange = (e) => setSystemPrefersDark(e.matches);
-    mq.addEventListener("change", handleChange);
-    return () => mq.removeEventListener("change", handleChange);
-  }, []);
-
-  // Sync resolved theme to <html>, color-scheme, and meta[name="theme-color"]
+  // Sync dark theme to <html>, color-scheme, and meta[name="theme-color"]
   useEffect(() => {
     const root = document.documentElement;
-    root.setAttribute("data-theme", resolvedTheme);
-    root.style.colorScheme = resolvedTheme;
+    root.setAttribute("data-theme", "dark");
+    root.style.colorScheme = "dark";
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute(
-        "content",
-        resolvedTheme === "light" ? "#f8fafc" : "#080808"
-      );
-    }
-  }, [resolvedTheme]);
-
-  // Apply restrained color-only transition only on explicit user theme changes
-  const setThemePreference = useCallback((nextPref) => {
-    if (nextPref !== "light" && nextPref !== "dark" && nextPref !== "system") {
-      return;
-    }
-
-    const reducedMotion = window.matchMedia?.(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (!reducedMotion) {
-      document.documentElement.classList.add("theme-transitioning");
-      if (themeTransitionTimerRef.current) {
-        clearTimeout(themeTransitionTimerRef.current);
-      }
-      themeTransitionTimerRef.current = setTimeout(() => {
-        document.documentElement.classList.remove("theme-transitioning");
-        themeTransitionTimerRef.current = null;
-      }, 240);
-    }
-
-    setThemePreferenceState(nextPref);
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, nextPref);
-    } catch {
-      // Storage unavailable
+      meta.setAttribute("content", "#080808");
     }
   }, []);
-
-  const toggleTheme = useCallback(() => {
-    setThemePreference(resolvedTheme === "dark" ? "light" : "dark");
-  }, [resolvedTheme, setThemePreference]);
 
   // Set inert on obscured page content while full-screen loading overlay is active
   useEffect(() => {
@@ -154,9 +78,6 @@ export default function App() {
     });
     return () => {
       active = false;
-      if (themeTransitionTimerRef.current) {
-        clearTimeout(themeTransitionTimerRef.current);
-      }
     };
   }, []);
 
@@ -208,24 +129,17 @@ export default function App() {
       <div className="bg-grid-overlay" aria-hidden="true" />
 
       {/* Interactive custom cursor */}
-      <CustomCursor />
+      {/* <CustomCursor /> */}
 
       {/* Awwwards fixed vertical honors badge on right edge */}
       <AwwwardsBadge />
 
       {/* Scroll-Responsive Morphing Pill Navigation */}
-      <MorphingPillNav
-        theme={resolvedTheme}
-        themePreference={themePreference}
-        onThemePreferenceChange={setThemePreference}
-      />
+      <MorphingPillNav theme={resolvedTheme} />
 
       <main ref={mainRef}>
         {/* Full-Screen continuous Hero canvas with integrated brand and controls */}
         <Hero
-          theme={resolvedTheme}
-          toggleTheme={toggleTheme}
-          setThemePreference={setThemePreference}
           onOpenProject={(project) => setLiveDemoProject(project)}
           onOpenResume={() => setIsResumeOpen(true)}
           revealActive={isRevealActive}

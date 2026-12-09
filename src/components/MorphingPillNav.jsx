@@ -30,11 +30,7 @@ function checkVerticalClearance() {
   return finePointer && window.innerWidth >= 1120 && window.innerHeight >= 540;
 }
 
-export default function MorphingPillNav({
-  theme = "dark",
-  themePreference = "system",
-  onThemePreferenceChange,
-}) {
+export default function MorphingPillNav({ theme = "dark" }) {
   const prefersReducedMotion = useReducedMotion();
   const { scrollTo } = useSmoothScroll();
 
@@ -830,92 +826,6 @@ export default function MorphingPillNav({
               isHidden={areLinksHidden}
               ariaLabel="Section navigation"
             />
-
-            {onThemePreferenceChange && (
-              <div
-                className={styles.themeCapsule}
-                role="group"
-                aria-label="Theme preference"
-              >
-                <button
-                  type="button"
-                  className={`${styles.themeOptionBtn} ${
-                    themePreference === "light" ? styles.themeOptionActive : ""
-                  }`}
-                  onClick={() => onThemePreferenceChange("light")}
-                  aria-label="Light theme"
-                  aria-pressed={themePreference === "light"}
-                  title="Light theme"
-                  tabIndex={areLinksHidden ? -1 : undefined}
-                >
-                  <svg
-                    width="13"
-                    height="13"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <circle cx="12" cy="12" r="4" />
-                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.themeOptionBtn} ${
-                    themePreference === "dark" ? styles.themeOptionActive : ""
-                  }`}
-                  onClick={() => onThemePreferenceChange("dark")}
-                  aria-label="Dark theme"
-                  aria-pressed={themePreference === "dark"}
-                  title="Dark theme"
-                  tabIndex={areLinksHidden ? -1 : undefined}
-                >
-                  <svg
-                    width="13"
-                    height="13"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.themeOptionBtn} ${
-                    themePreference === "system" ? styles.themeOptionActive : ""
-                  }`}
-                  onClick={() => onThemePreferenceChange("system")}
-                  aria-label="System theme"
-                  aria-pressed={themePreference === "system"}
-                  title="System theme"
-                  tabIndex={areLinksHidden ? -1 : undefined}
-                >
-                  <svg
-                    width="13"
-                    height="13"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <rect x="2" y="3" width="20" height="14" rx="2" />
-                    <path d="M8 21h8M12 17v4" />
-                  </svg>
-                </button>
-              </div>
-            )}
           </div>
         </div>
       </div>
