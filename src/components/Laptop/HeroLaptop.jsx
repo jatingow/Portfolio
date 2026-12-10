@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSmoothScroll } from "../../context/SmoothScrollContext";
 import { parseCommand } from "../../lib/terminal/commandParser";
+import { slugifyProject } from "../../lib/terminal/virtualFilesystem";
 import {
   getCommandDefinition,
   getNeofetchOutputBlock,
@@ -157,6 +158,7 @@ export default function HeroLaptop({
         history,
         openProject: (project) => {
           setIsExpanded(false);
+          scrollTo(`#project-${slugifyProject(project.title)}`, { offset: 0 });
           onOpenProject?.(project);
         },
         openResume: () => {
