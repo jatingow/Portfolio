@@ -1,53 +1,9 @@
 {
   "username": "jatingow",
-  "lastSynced": "2026-12-12T14:57:43.354Z",
+  "lastSynced": "2026-12-13T13:41:51.320Z",
   "isOutdated": false,
   "calendar": {
     "weeks": [
-      [
-        {
-          "date": "2025-12-07",
-          "count": 0,
-          "level": 0,
-          "color": "#ebedf0"
-        },
-        {
-          "date": "2025-12-08",
-          "count": 0,
-          "level": 0,
-          "color": "#ebedf0"
-        },
-        {
-          "date": "2025-12-09",
-          "count": 0,
-          "level": 0,
-          "color": "#ebedf0"
-        },
-        {
-          "date": "2025-12-10",
-          "count": 0,
-          "level": 0,
-          "color": "#ebedf0"
-        },
-        {
-          "date": "2025-12-11",
-          "count": 0,
-          "level": 0,
-          "color": "#ebedf0"
-        },
-        {
-          "date": "2025-12-12",
-          "count": 0,
-          "level": 0,
-          "color": "#ebedf0"
-        },
-        {
-          "date": "2025-12-13",
-          "count": 0,
-          "level": 0,
-          "color": "#ebedf0"
-        }
-      ],
       [
         {
           "date": "2025-12-14",
@@ -2331,6 +2287,14 @@
         },
         {
           "date": "2026-12-12",
+          "count": 0,
+          "level": 0,
+          "color": "#ebedf0"
+        }
+      ],
+      [
+        {
+          "date": "2026-12-13",
           "count": 0,
           "level": 0,
           "color": "#ebedf0"
