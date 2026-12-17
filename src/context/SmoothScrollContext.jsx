@@ -8,14 +8,13 @@ gsap.registerPlugin(ScrollTrigger);
 
 const SmoothScrollContext = createContext({
   lenis: null,
-  scrollTo: () => {},
+  scrollTo: () => { },
 });
 
 export function SmoothScrollProvider({ children, isLoading = false }) {
   const lenisRef = useRef(null);
 
   useEffect(() => {
-    // Respect user's reduced-motion preference
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReducedMotion) return;
 
