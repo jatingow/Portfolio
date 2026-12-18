@@ -1,12 +1,12 @@
 {
-  "lastSynced": "2026-12-17T03:44:07.043Z",
+  "lastSynced": "2026-12-18T02:57:09.285Z",
   "leetcode": {
     "username": "Jatin_1304",
-    "totalSolved": 80,
+    "totalSolved": 81,
     "easySolved": 46,
-    "mediumSolved": 30,
+    "mediumSolved": 31,
     "hardSolved": 4,
-    "globalRanking": 2067481,
+    "globalRanking": 2068377,
     "contestRating": null,
     "submissionsByDate": {
       "2026-01-15": 2,
@@ -62,19 +62,20 @@
       "2026-12-11": 4,
       "2026-12-12": 1,
       "2026-12-13": 1,
-      "2026-12-14": 1
+      "2026-12-14": 1,
+      "2026-12-17": 1
     },
-    "fetchedAt": "2026-12-17T03:44:05.727Z",
+    "fetchedAt": "2026-12-18T02:57:08.378Z",
     "isOutdated": false
   },
   "geeksforgeeks": {
     "username": "jating5za1",
-    "totalSolved": 73,
-    "codingScore": 168,
-    "instituteRank": 861,
+    "totalSolved": 74,
+    "codingScore": 172,
+    "instituteRank": 842,
     "difficultyBreakdown": {
       "easy": 21,
-      "medium": 19,
+      "medium": 20,
       "basic": 29,
       "hard": 4
     },
@@ -100,6 +101,7 @@
       "2026-12-15": 3,
       "2025-08-23": 1,
       "2025-09-27": 1,
+      "2026-12-17": 1,
       "2026-12-07": 1,
       "2026-12-06": 1,
       "2026-12-11": 1,
@@ -114,7 +116,7 @@
       "2026-12-13": 1
     },
     "historyOutdated": false,
-    "fetchedAt": "2026-12-17T03:44:07.042Z",
+    "fetchedAt": "2026-12-18T02:57:09.285Z",
     "isOutdated": false
   }
 }
