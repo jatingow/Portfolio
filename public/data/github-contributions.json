@@ -1,6 +1,6 @@
 {
   "username": "jatingow",
-  "lastSynced": "2026-12-25T06:39:30.217Z",
+  "lastSynced": "2026-12-26T06:22:12.102Z",
   "isOutdated": false,
   "calendar": {
     "weeks": [
@@ -2325,6 +2325,12 @@
         },
         {
           "date": "2026-12-25",
+          "count": 0,
+          "level": 0,
+          "color": "#ebedf0"
+        },
+        {
+          "date": "2026-12-26",
           "count": 0,
           "level": 0,
           "color": "#ebedf0"
